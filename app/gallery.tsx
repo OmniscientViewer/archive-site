@@ -5137,6 +5137,12 @@ function HoverPreviewThumb({
   );
 }
 
+// Keys are the original roster names, independent of the displayed language.
+const MEMBER_EMOJI: Record<(typeof IVE_MEMBERS)[number] | (typeof KIIIKIII_MEMBERS)[number], string> = {
+  가을: "🐿️", 안유진: "🐶", 장원영: "🐰", 레이: "🦆", 리즈: "🐱", 이서: "🐯",
+  이솔: "🦋", 지유: "🐌", 수이: "🦩", 하음: "🐮", 키야: "💥",
+};
+
 function MemberPill({
   name,
   active,
@@ -5145,7 +5151,7 @@ function MemberPill({
   color,
   ariaLabel,
 }: {
-  name: string;
+  name: keyof typeof MEMBER_EMOJI;
   active: boolean;
   lit?: boolean;
   onClick: () => void;
@@ -5160,11 +5166,14 @@ function MemberPill({
       aria-label={ariaLabel}
       data-lit={lit ? "true" : "false"}
       onClick={onClick}
-      className="member-pill glass-pill inline-flex h-8 w-full items-center justify-center gap-1 rounded-[20px] px-1 text-center text-[12px] font-medium whitespace-nowrap text-[var(--text)] transition-all duration-200 active:scale-[0.97] md:h-10 md:gap-1.5 md:px-1.5 md:text-[15px]"
+      className="member-pill glass-pill inline-flex flex-col w-full items-center justify-center rounded-[20px] px-1 text-center text-[12px] font-medium whitespace-nowrap text-[var(--text)] transition-all duration-200 active:scale-[0.97] md:px-1.5 md:text-[15px]"
       style={{ ["--member-color" as string]: color ?? signatureColor(name) }}
     >
-      <span className="member-dot h-1.5 w-1.5 shrink-0 rounded-full bg-zinc-500" aria-hidden="true" />
-      {ui(name)}
+      <span className="member-emoji" aria-hidden="true">{MEMBER_EMOJI[name]}</span>
+      <span className="member-caption">
+        <span className="member-dot h-1.5 w-1.5 shrink-0 rounded-full bg-zinc-500" aria-hidden="true" />
+        {ui(name)}
+      </span>
     </button>
   );
 }
@@ -5292,7 +5301,7 @@ function GroupCard({
 }: {
   title: "IVE" | "KiiiKiii";
   tone: Tone;
-  names: readonly string[];
+  names: readonly (keyof typeof MEMBER_EMOJI)[];
   active: boolean;
   lit: boolean;
   selected: string[];
