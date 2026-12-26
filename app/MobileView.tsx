@@ -1,5 +1,7 @@
 "use client";
 
+import { useText, LanguagePicker } from "./language";
+
 import type { ChartContext } from "./chart-display";
 
 import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
@@ -247,6 +249,7 @@ export function MobileView({
   onOpenOriginal?: (videoId: string) => void;
   androidApp?: boolean;
 }) {
+  const ui = useText();
   const [headerHidden, setHeaderHidden] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(Boolean(query));
@@ -339,7 +342,7 @@ export function MobileView({
     contentCategoryFilter
       ? { key: "series", label: contentCategoryFilter, clear: () => onCategory(contentCategoryFilter) }
       : null,
-    channelFilter ? { key: "channel", label: `채널: ${channelFilter}`, clear: onClearChannel } : null,
+    channelFilter ? { key: "channel", label: ui("채널: {n}", channelFilter), clear: onClearChannel } : null,
     year !== "all" ? { key: "year", label: year, clear: () => onYear("all") } : null,
     sort === "oldest" ? { key: "sort", label: "날짜순", clear: () => onSort("newest") } : null,
   ].flatMap((item) => (item ? [item] : []));
@@ -505,8 +508,8 @@ export function MobileView({
             {!shortsOpen && androidApp ? (
               <button
                 type="button"
-                aria-label="전체화면"
-                title="전체화면"
+                aria-label={ui("전체화면")}
+                title={ui("전체화면")}
                 onClick={() => setCinemaMode((value) => !value)}
                 className={`absolute right-2 bottom-2 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-black/55 text-white transition-opacity duration-200 ${
                   regularChromeVisible ? "opacity-100" : "pointer-events-none opacity-0"
@@ -524,9 +527,9 @@ export function MobileView({
             >
               <button
                 type="button"
-                aria-label="상세 설명"
+                aria-label={ui("상세 설명")}
                 aria-pressed={shortsDetailsOpen}
-                title="상세 설명"
+                title={ui("상세 설명")}
                 onClick={() =>
                   setShortsDetailsOpen((open) => {
                     const next = !open;
@@ -551,16 +554,16 @@ export function MobileView({
               />
               <button
                 type="button"
-                aria-label="나중에 볼 동영상"
+                aria-label={ui("나중에 볼 동영상")}
                 aria-pressed={watchLaterSet.has(playing.video_id)}
-                title="나중에 볼 동영상"
+                title={ui("나중에 볼 동영상")}
                 onClick={() => onToggleWatchLater(playing.video_id)}
                 className={`watch-later-btn player-fav-btn ${
                   watchLaterSet.has(playing.video_id) ? "is-watch-later-active" : ""
                 }`}
               >
                 <BookmarkMark filled={watchLaterSet.has(playing.video_id)} className="h-[17px] w-[17px]" />
-                <span className="fav-star-tip">나중에 볼 동영상</span>
+                <span className="fav-star-tip">{ui("나중에 볼 동영상")}</span>
               </button>
             </div>
           {androidApp && shortsDetailsOpen ? (
@@ -589,37 +592,37 @@ export function MobileView({
                 <>
               <button
                 type="button"
-                aria-label="나중에 볼 동영상"
-                title="나중에 볼 동영상"
+                aria-label={ui("나중에 볼 동영상")}
+                title={ui("나중에 볼 동영상")}
                 onClick={() => onToggleWatchLater(playing.video_id)}
                 className={`watch-later-btn player-fav-btn ${
                   watchLaterSet.has(playing.video_id) ? "is-watch-later-active" : ""
                 }`}
               >
                 <BookmarkMark filled={watchLaterSet.has(playing.video_id)} className="h-4 w-4" />
-                <span className="fav-star-tip">나중에 볼 동영상</span>
+                <span className="fav-star-tip">{ui("나중에 볼 동영상")}</span>
               </button>
               <button
                 type="button"
-                aria-label="이전 영상"
-                title="이전 영상"
+                aria-label={ui("이전 영상")}
+                title={ui("이전 영상")}
                 onClick={onPrevVideo}
                 disabled={!canPlayPrev}
                 className="player-fav-btn disabled:cursor-not-allowed disabled:opacity-35"
               >
                 {androidApp ? "‹" : "↑"}
-                <span className="fav-star-tip">이전 영상</span>
+                <span className="fav-star-tip">{ui("이전 영상")}</span>
               </button>
               <button
                 type="button"
-                aria-label="다음 영상"
-                title="다음 영상"
+                aria-label={ui("다음 영상")}
+                title={ui("다음 영상")}
                 onClick={onNextVideo}
                 disabled={!canPlayNext}
                 className="player-fav-btn disabled:cursor-not-allowed disabled:opacity-35"
               >
                 {androidApp ? "›" : "↓"}
-                <span className="fav-star-tip">다음 영상</span>
+                <span className="fav-star-tip">{ui("다음 영상")}</span>
               </button>
                 </>
               )}
@@ -629,15 +632,15 @@ export function MobileView({
           {null}
           </div>
           {!cinema && !shortsOpen && canSeek ? (
-            <div className="mobile-seek-row mobile-watch-frame" role="group" aria-label="10초 탐색">
-              <button type="button" className="mobile-seek-btn" aria-label="10초 뒤로" title="10초 뒤로" onClick={() => seekBy(-10)}>
+            <div className="mobile-seek-row mobile-watch-frame" role="group" aria-label={ui("10초 탐색")}>
+              <button type="button" className="mobile-seek-btn" aria-label={ui("10초 뒤로")} title={ui("10초 뒤로")} onClick={() => seekBy(-10)}>
                 <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
                   <path d="M11 5.5a6.5 6.5 0 1 1-6.4 7.7" strokeLinecap="round" />
                   <path d="M11 2.8 8.2 5.6 11 8.4" strokeLinecap="round" strokeLinejoin="round" />
                   <text x="11.6" y="16.4" fontSize="7.2" fill="currentColor" stroke="none" textAnchor="middle">10</text>
                 </svg>
               </button>
-              <button type="button" className="mobile-seek-btn" aria-label="10초 앞으로" title="10초 앞으로" onClick={() => seekBy(10)}>
+              <button type="button" className="mobile-seek-btn" aria-label={ui("10초 앞으로")} title={ui("10초 앞으로")} onClick={() => seekBy(10)}>
                 <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
                   <path d="M13 5.5a6.5 6.5 0 1 0 6.4 7.7" strokeLinecap="round" />
                   <path d="M13 2.8 15.8 5.6 13 8.4" strokeLinecap="round" strokeLinejoin="round" />
@@ -706,7 +709,7 @@ export function MobileView({
         } ${headerHidden && (!stickyPlayer) ? "-translate-y-full" : "translate-y-0"}`}
       >
         <div className="mobile-chrome flex flex-col gap-2 px-3 pt-1.5 pb-2">
-        <div className="flex min-h-11 items-center justify-between gap-2">
+        <div className="ikh-language-row flex min-h-11 items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => {
@@ -752,14 +755,15 @@ export function MobileView({
             </span>
           </button>
           <div className="flex shrink-0 items-center gap-1">
-            <div className="mobile-utility-row flex items-center gap-0.5" role="group" aria-label="공통 기능">
-              <UtilityTabButton active={watchLaterOnly} label="나중에 볼 동영상" icon="bookmark" filled={watchLaterOnly} onClick={() => handleTab("watchLater")} />
-              <UtilityTabButton active={recentOnly} label="최근 시청 기록" icon="clock" onClick={() => handleTab("recent")} />
-              <UtilityTabButton active={false} label="업데이트 내역" icon="notice" onClick={onOpenReleaseNotes} />
+            <div className="mobile-utility-row flex items-center gap-0.5" role="group" aria-label={ui("공통 기능")}>
+              <LanguagePicker />
+              <UtilityTabButton active={watchLaterOnly} label={ui("나중에 볼 동영상")} icon="bookmark" filled={watchLaterOnly} onClick={() => handleTab("watchLater")} />
+              <UtilityTabButton active={recentOnly} label={ui("최근 시청 기록")} icon="clock" onClick={() => handleTab("recent")} />
+              <UtilityTabButton active={false} label={ui("업데이트 내역")} icon="notice" onClick={onOpenReleaseNotes} />
               <Link
                 href="/download"
-                aria-label="앱 다운로드"
-                title="앱 다운로드"
+                aria-label={ui("앱 다운로드")}
+                title={ui("앱 다운로드")}
                 className="mobile-bottom-utility mobile-download-utility relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#D5B58B]"
               >
                 <DownloadMark className="h-[18px] w-[18px]" strokeWidth={1.7} />
@@ -767,7 +771,7 @@ export function MobileView({
             </div>
             <button
               type="button"
-              aria-label={searchOpen ? "검색 닫기" : "검색"}
+              aria-label={searchOpen ? ui("검색 닫기") : ui("검색")}
               aria-expanded={searchOpen}
               onClick={() => {
                 if (searchOpen && !query) {
@@ -787,11 +791,11 @@ export function MobileView({
             </button>
             <button
               type="button"
-              aria-label="필터"
+              aria-label={ui("필터")}
               onClick={() => setFilterOpen(true)}
               className="relative flex h-10 shrink-0 items-center rounded-full border border-white/10 bg-white/5 px-2.5 text-[12px] font-semibold text-slate-100"
             >
-              필터
+              {ui("필터")}
               {filterCount > 0 ? (
                 <span className="ml-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-sky-300 px-1 text-[10px] font-bold text-[#11131F]">
                   {filterCount}
@@ -803,7 +807,7 @@ export function MobileView({
         {searchOpen ? (
           <div className="flex h-10 items-center rounded-full border border-white/10 bg-white/5 px-2.5">
             <label className="sr-only" htmlFor="mobile-archive-search">
-              제목, 멤버, 시리즈 검색
+              {ui("제목, 멤버, 시리즈 검색")}
             </label>
             <SearchMark className="mr-1.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
             <input
@@ -816,7 +820,7 @@ export function MobileView({
               className="h-full min-w-0 flex-1 bg-transparent text-base text-[#f8fafc] outline-none placeholder:text-slate-400"
             />
             {query ? (
-              <button type="button" aria-label="검색어 지우기" onClick={() => onQuery("")} className="ml-1 flex h-8 w-8 items-center justify-center rounded-full text-[11px] text-slate-300">
+              <button type="button" aria-label={ui("검색어 지우기")} onClick={() => onQuery("")} className="ml-1 flex h-8 w-8 items-center justify-center rounded-full text-[11px] text-slate-300">
                 ✕
               </button>
             ) : null}
@@ -838,7 +842,7 @@ export function MobileView({
             <div className="console-category-row">
               <div className="console-category-pills">
                 {section === "contents" ? (
-                  <div className="content-bucket-bar flex flex-nowrap items-center gap-1.5 overflow-x-auto" role="group" aria-label="컨텐츠 분류">
+                  <div className="content-bucket-bar flex flex-nowrap items-center gap-1.5 overflow-x-auto" role="group" aria-label={ui("컨텐츠 분류")}>
                     {CONTENT_BUCKETS.map((bucket) => (
                       <button
                         key={bucket.id}
@@ -848,7 +852,7 @@ export function MobileView({
                         onClick={() => onBucket(bucket.id)}
                         className={`content-bucket-pill glass-pill h-9 whitespace-nowrap shrink-0 transition-all duration-200 active:scale-95 ${contentBucket === bucket.id ? "is-active theme-glow-active" : ""}`}
                       >
-                        {bucket.label}
+                        {ui(bucket.label)}
                       </button>
                     ))}
                   </div>
@@ -858,11 +862,11 @@ export function MobileView({
             <div className="archive-toolbar relative flex w-full items-center justify-between gap-2">
               <div className="relative shrink-0">
                 <button type="button" aria-expanded={yearOpen} onClick={() => setYearOpen((open) => !open)} className={`toolbar-text h-10 whitespace-nowrap text-xs ${year !== "all" ? "is-active" : ""}`}>
-                  {year === "all" ? "연도" : year} ▾
+                  {year === "all" ? ui("연도") : year} ▾
                 </button>
                 {yearOpen ? (
-                  <div className="absolute top-[calc(100%+0.35rem)] left-0 z-50 max-h-56 min-w-[8.5rem] overflow-y-auto rounded-xl border border-white/10 bg-[#181B2C] py-1 shadow-2xl" role="menu" aria-label="연도 선택">
-                    <button type="button" className="flex min-h-10 w-full items-center px-3 text-left text-[14px] text-slate-100" onClick={() => { onYear("all"); setYearOpen(false); }}>전체 연도</button>
+                  <div className="absolute top-[calc(100%+0.35rem)] left-0 z-50 max-h-56 min-w-[8.5rem] overflow-y-auto rounded-xl border border-white/10 bg-[#181B2C] py-1 shadow-2xl" role="menu" aria-label={ui("연도 선택")}>
+                    <button type="button" className="flex min-h-10 w-full items-center px-3 text-left text-[14px] text-slate-100" onClick={() => { onYear("all"); setYearOpen(false); }}>{ui("전체 연도")}</button>
                     {yearOptions.map((item) => (
                       <button key={item} type="button" className="flex min-h-10 w-full items-center px-3 text-left text-[14px] text-slate-100" onClick={() => { onYear(item); setYearOpen(false); }}>{item}</button>
                     ))}
@@ -872,10 +876,10 @@ export function MobileView({
               {(section === "contents" || section === "shorts") && group === "IVE" ? (
                 <div className="relative shrink-0">
                   <button type="button" aria-expanded={playlistOpen} onClick={() => setPlaylistOpen((open) => !open)} className={`toolbar-text h-10 whitespace-nowrap text-xs ${playlistFilter ? "is-active" : ""}`}>
-                    {playlistFilter ? `[${eraPlaylistLabel(playlistFilter)}]` : "재생목록"} ▾
+                    {playlistFilter ? `[${eraPlaylistLabel(playlistFilter)}]` : ui("재생목록")} ▾
                   </button>
                   {playlistOpen ? (
-                    <div className="absolute top-[calc(100%+0.35rem)] left-0 z-50 max-h-56 min-w-[11.5rem] overflow-y-auto rounded-xl border border-white/10 bg-[#181B2C] py-1 shadow-2xl" role="menu" aria-label="빠른 재생목록">
+                    <div className="absolute top-[calc(100%+0.35rem)] left-0 z-50 max-h-56 min-w-[11.5rem] overflow-y-auto rounded-xl border border-white/10 bg-[#181B2C] py-1 shadow-2xl" role="menu" aria-label={ui("빠른 재생목록")}>
                       <button type="button" className="flex min-h-10 w-full items-center px-3 text-left text-[14px] text-slate-100" onClick={() => { onPlaylist(null); setPlaylistOpen(false); }}>All</button>
                       {quickPlaylists(members).map((item) => (
                         <button key={item} type="button" className="flex min-h-10 w-full items-center px-3 text-left text-[14px] text-slate-100" onClick={() => { onPlaylist(item); setPlaylistOpen(false); }}>[{eraPlaylistLabel(item)}]</button>
@@ -884,9 +888,9 @@ export function MobileView({
                   ) : null}
                 </div>
               ) : null}
-              <div className="sort-toggle shrink-0" role="group" aria-label="정렬">
-                <button type="button" aria-pressed={sort === "newest"} onClick={() => onSort("newest")} className={`h-10 rounded-full border border-white/10 bg-white/5 px-3 text-xs ${sort === "newest" ? "is-active" : ""}`}>최신순</button>
-                <button type="button" aria-pressed={sort === "oldest"} onClick={() => onSort("oldest")} className={`h-10 rounded-full border border-white/10 bg-white/5 px-3 text-xs ${sort === "oldest" ? "is-active" : ""}`}>날짜순</button>
+              <div className="sort-toggle shrink-0" role="group" aria-label={ui("정렬")}>
+                <button type="button" aria-pressed={sort === "newest"} onClick={() => onSort("newest")} className={`h-10 rounded-full border border-white/10 bg-white/5 px-3 text-xs ${sort === "newest" ? "is-active" : ""}`}>{ui("최신순")}</button>
+                <button type="button" aria-pressed={sort === "oldest"} onClick={() => onSort("oldest")} className={`h-10 rounded-full border border-white/10 bg-white/5 px-3 text-xs ${sort === "oldest" ? "is-active" : ""}`}>{ui("날짜순")}</button>
               </div>
             </div>
           </div>
@@ -908,11 +912,11 @@ export function MobileView({
                 <span className={item.except ? "text-red-300" : "text-sky-400"} aria-hidden="true">
                   ✦
                 </span>
-                {item.label.replaceAll("Original contents", "Original Contents")}
+                {item.key.includes("bucket") || item.key === "sort" ? ui(item.label.replaceAll("Original contents", "Original Contents")) : item.label}
                 <span
                   role="button"
                   tabIndex={0}
-                  aria-label={`${item.label} 필터 해제`}
+                  aria-label={ui("{n} 필터 해제", ui(item.label))}
                   className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-white/10 hover:bg-white/25"
                   onClick={(event) => {
                     event.stopPropagation();
@@ -972,17 +976,17 @@ export function MobileView({
           <>
         {androidApp ? (
         <div className="mobile-filter-status mb-2 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-300">
-          <span>{sectionListTitle(section)} · {sort === "oldest" ? "날짜순" : "최신순"}</span>
+          <span>{ui(sectionListTitle(section))} · {sort === "oldest" ? ui("날짜순") : ui("최신순")}</span>
           {members.length > 0
             ? members.map((name) => (
                 <button key={name} type="button" className="rounded-full border border-white/15 px-2 py-1" onClick={() => onMember(name)}>
-                  현재 지정: {name} ×
+                  {ui("현재 지정:")} {ui(name)} ×
                 </button>
               ))
             : group === "IVE" || group === "KiiiKiii"
               ? (
                 <button type="button" className="rounded-full border border-white/15 px-2 py-1" onClick={() => onGroup(group)}>
-                  현재 지정: {group} 전체 ×
+                  {ui("현재 지정:")} {group} {ui("전체 ×")}
                 </button>
               )
               : null}
@@ -996,17 +1000,17 @@ export function MobileView({
         <div className="archive-video-panel">
           <ArchiveSectionHead
             tone="video"
-            title={sectionListTitle(section)}
-            meta={`총 ${formatCount(totalCount)}개`}
+            title={ui(sectionListTitle(section))}
+            meta={ui("총 {n}개", formatCount(totalCount))}
           />
         </div>
         {recentOnly ? (
           <div className="mb-2 flex items-center justify-between gap-3">
-            <p className="text-[12px] text-slate-400">최근 시청 기록</p>
+            <p className="text-[12px] text-slate-400">{ui("최근 시청 기록")}</p>
             <button
               type="button"
-              aria-label="전체 기록 비우기"
-              title="전체 기록 비우기"
+              aria-label={ui("전체 기록 비우기")}
+              title={ui("전체 기록 비우기")}
               onClick={onClearRecent}
               disabled={listVideos.length === 0}
               className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-slate-200 disabled:opacity-35"
@@ -1018,10 +1022,10 @@ export function MobileView({
         {listVideos.length === 0 ? (
           <p className="py-16 text-center text-[13px] text-slate-400">
             {watchLaterOnly
-                ? "나중에 볼 동영상이 없습니다."
+                ? ui("나중에 볼 동영상이 없습니다.")
                 : recentOnly
-                  ? "최근 시청한 영상이 없습니다."
-                  : "조건에 맞는 영상이 없습니다."}
+                  ? ui("최근 시청한 영상이 없습니다.")
+                  : ui("조건에 맞는 영상이 없습니다.")}
           </p>
         ) : recentOnly ? (
           <div className="recent-history">
@@ -1033,7 +1037,7 @@ export function MobileView({
               return groups;
             }, []).map((group) => (
               <section key={group.key} className="recent-history-group">
-                <h3 className="recent-history-day">{group.label}</h3>
+                <h3 className="recent-history-day">{ui(group.label)}</h3>
                 <ul className={section === "shorts" ? "mobile-video-grid is-shorts grid grid-cols-2 gap-3" : "mobile-video-grid grid grid-cols-1 gap-3"}>
                   {group.videos.map((video) => (
                     <li key={video.video_id}>
@@ -1079,7 +1083,7 @@ export function MobileView({
             <p className="mb-1 text-[11px] text-slate-500">Last Updated {formatDate(lastUpdated)}</p>
           ) : null}
           <p className="text-[12px] text-slate-500">
-            본 사이트는 비영리를 목적으로 운영하는 팬 페이지입니다. · © STARSHIP Entertainment. All rights reserved.
+            {ui("본 사이트는 비영리를 목적으로 운영하는 팬 페이지입니다. · © STARSHIP Entertainment. All rights reserved.")}
           </p>
         </div>
       </main>
@@ -1088,11 +1092,11 @@ export function MobileView({
         <button
           type="button"
           className="back-to-top mobile-back-to-top"
-          aria-label="맨 위로"
+          aria-label={ui("맨 위로")}
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
         >
           <span aria-hidden="true">↑</span>
-          <span className="back-to-top-tip">맨 위로</span>
+          <span className="back-to-top-tip">{ui("맨 위로")}</span>
         </button>
       ) : null}
 
@@ -1100,10 +1104,10 @@ export function MobileView({
         className={`fixed right-0 bottom-0 left-0 z-40 h-14 shrink-0 border-t border-white/10 bg-[#11131F] pb-[env(safe-area-inset-bottom)] ${
           cinema ? "hidden" : ""
         }`}
-        aria-label="모바일 하단 메뉴"
+        aria-label={ui("모바일 하단 메뉴")}
       >
         <div className="mobile-bottom-bar flex h-14 shrink-0 items-stretch">
-          <div className="grid min-w-0 flex-1 grid-cols-5" role="tablist" aria-label="상위 메뉴">
+          <div className="grid min-w-0 flex-1 grid-cols-5" role="tablist" aria-label={ui("상위 메뉴")}>
             <TabButton active={!watchLaterOnly && !recentOnly && section === "contents"} label="Contents" icon="contents" tabId="contents" onClick={() => handleTab("contents")} />
             <TabButton active={!watchLaterOnly && !recentOnly && section === "shorts"} label="Shorts" icon="shorts" tabId="shorts" onClick={() => handleTab("shorts")} />
             <TabButton active={!watchLaterOnly && !recentOnly && section === "youtube"} label="Youtube Live" lines={["Youtube", "Live"]} icon="live" tabId="youtube" onClick={() => handleTab("youtube")} />
@@ -1114,19 +1118,19 @@ export function MobileView({
       </nav>
 
       {filterOpen ? (
-        <ActionDialog label="필터" close={()=>setFilterOpen(false)}>
-          <button type="button" aria-label="필터 닫기" className="absolute inset-0 bg-black/45" onClick={() => setFilterOpen(false)} />
+        <ActionDialog label={ui("필터")} close={()=>setFilterOpen(false)}>
+          <button type="button" aria-label={ui("필터 닫기")} className="absolute inset-0 bg-black/45" onClick={() => setFilterOpen(false)} />
           <div className="ikh-sheet absolute right-0 bottom-0 left-0 max-h-[82dvh] overflow-y-auto overscroll-contain rounded-t-2xl border border-white/10 bg-[#191c2b] px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))]">
             <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/20" />
             <div className="mb-3 flex items-center justify-between">
-              <p className="text-[15px] font-semibold">필터</p>
+              <p className="text-[15px] font-semibold">{ui("필터")}</p>
               <button type="button" onClick={() => setFilterOpen(false)} className="text-[13px] text-slate-300">
-                닫기
+                {ui("닫기")}
               </button>
             </div>
 
             {section === "contents" ? (
-              <FilterSection title="카테고리">
+              <FilterSection title={ui("카테고리")}>
                 <FilterChip active={contentBucket === "all"} onClick={() => onBucket("all")}>
                   All
                 </FilterChip>
@@ -1138,14 +1142,14 @@ export function MobileView({
                     color={BUCKET_COLORS[bucket.id]}
                     onClick={() => onBucket(bucket.id)}
                   >
-                    {bucket.label}
+                    {ui(bucket.label)}
                   </FilterChip>
                 ))}
               </FilterSection>
             ) : null}
 
             {(section === "contents" || section === "shorts") ? (
-              <FilterSection title="빠른 재생목록">
+              <FilterSection title={ui("빠른 재생목록")}>
                 <FilterChip active={playlistFilter === null} onClick={() => onPlaylist(null)}>
                   All
                 </FilterChip>
@@ -1158,7 +1162,7 @@ export function MobileView({
             ) : null}
 
             {section === "contents" && contentCategories.length > 0 ? (
-              <FilterSection title="자체 컨텐츠 시리즈">
+              <FilterSection title={ui("자체 컨텐츠 시리즈")}>
                 {contentCategories.map((name) => (
                   <FilterChip key={name} active={contentCategoryFilter === name} onClick={() => onCategory(name)}>
                     {name}
@@ -1167,9 +1171,9 @@ export function MobileView({
               </FilterSection>
             ) : null}
 
-            <FilterSection title="연도">
+            <FilterSection title={ui("연도")}>
               <FilterChip active={year === "all"} onClick={() => onYear("all")}>
-                전체 연도
+                {ui("전체 연도")}
               </FilterChip>
               {yearOptions.map((item) => (
                 <FilterChip key={item} active={year === item} onClick={() => onYear(item)}>
@@ -1178,12 +1182,12 @@ export function MobileView({
               ))}
             </FilterSection>
 
-            <FilterSection title="정렬">
+            <FilterSection title={ui("정렬")}>
               <FilterChip active={sort === "newest"} onClick={() => onSort("newest")}>
-                최신순
+                {ui("최신순")}
               </FilterChip>
               <FilterChip active={sort === "oldest"} onClick={() => onSort("oldest")}>
-                날짜순
+                {ui("날짜순")}
               </FilterChip>
             </FilterSection>
 
@@ -1196,26 +1200,26 @@ export function MobileView({
               }}
               className="mt-2 flex h-10 w-full items-center justify-center rounded-xl border border-white/10 bg-white/5 text-[13px] font-semibold text-slate-100"
             >
-              전체 초기화
+              {ui("전체 초기화")}
             </button>
-            <button type="button" onClick={()=>setFilterOpen(false)}>결과 보기</button>
+            <button type="button" onClick={()=>setFilterOpen(false)}>{ui("결과 보기")}</button>
             </div>
           </div>
         </ActionDialog>
       ) : null}
 
       {sheet ? (
-        <ActionDialog label="추가 메뉴" close={()=>setSheet(null)}>
-          <button type="button" aria-label="닫기" className="absolute inset-0 bg-black/45" onClick={() => setSheet(null)} />
+        <ActionDialog label={ui("추가 메뉴")} close={()=>setSheet(null)}>
+          <button type="button" aria-label={ui("닫기")} className="absolute inset-0 bg-black/45" onClick={() => setSheet(null)} />
           <div className="ikh-sheet absolute right-0 bottom-0 left-0 rounded-t-2xl border border-white/10 bg-[#191c2b] px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))]">
             <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/20" />
-            <div className="mb-3 flex items-center justify-between"><strong>{sheet.kind==="video"?"영상 메뉴":"공지 메뉴"}</strong>
-            <button type="button" className="ikh-player-btn" onClick={()=>setSheet(null)}>✕ 닫기</button></div>
+            <div className="mb-3 flex items-center justify-between"><strong>{sheet.kind==="video"?ui("영상 메뉴"):ui("공지 메뉴")}</strong>
+            <button type="button" className="ikh-player-btn" onClick={()=>setSheet(null)}>{ui("✕ 닫기")}</button></div>
             {sheet.kind === "video" ? (
               <>
                 <p className="mb-3 line-clamp-2 text-[14px] font-semibold">{splitTitleHashtags(sheet.video.title).title || sheet.video.title}</p>
                 <SheetAction
-                  label={watchLaterSet.has(sheet.video.video_id) ? "나중에 보기에서 삭제" : "나중에 보기"}
+                  label={watchLaterSet.has(sheet.video.video_id) ? ui("나중에 보기에서 삭제") : ui("나중에 보기")}
                   onClick={() => onToggleWatchLater(sheet.video.video_id)}
                 >
                   <BookmarkMark filled={watchLaterSet.has(sheet.video.video_id)} className="h-4 w-4" />
@@ -1224,9 +1228,9 @@ export function MobileView({
             ) : (
               <>
                 <p className="mb-3 line-clamp-2 text-[14px] font-semibold">{noticeTitle(sheet.notice)}</p>
-                <SheetAction label="공지 열기" onClick={() => { onOpenNotice(sheet.notice); setSheet(null); }} />
+                <SheetAction label={ui("공지 열기")} onClick={() => { onOpenNotice(sheet.notice); setSheet(null); }} />
                 {sheet.notice.url ? (
-                  <SheetAction label="YouTube에서 열기" href={sheet.notice.url}>
+                  <SheetAction label={ui("YouTube에서 열기")} href={sheet.notice.url}>
                     <YoutubeLogoMark />
                   </SheetAction>
                 ) : null}
@@ -1295,6 +1299,7 @@ function MobilePlayerInfo({
   onSeek?: (time: number) => void;
   actions?: ReactNode;
 }) {
+  const ui = useText();
   const title = splitTitleHashtags(video.title).title || video.title;
   const description = simplifiedDescription(video.description);
   const hashtags = originalHashtags(video);
@@ -1327,7 +1332,7 @@ function MobilePlayerInfo({
         style={memberAccent ? { ["--tag-accent" as string]: memberAccent } : undefined}
       >
         <span className="player-keyword-tag-dot" aria-hidden="true" />
-        {tag.label}
+        {tag.kind === "member" ? ui(tag.label) : tag.label}
       </button>
     );
   });
@@ -1337,8 +1342,8 @@ function MobilePlayerInfo({
       type="button"
       data-kind="playlist"
       data-playlist-id={tag.id}
-      title={`${tag.title} 재생목록 영상만 보기`}
-      aria-label={`${tag.title} 재생목록 영상만 보기`}
+      title={ui("{n} 재생목록 영상만 보기", tag.title)}
+      aria-label={ui("{n} 재생목록 영상만 보기", tag.title)}
       onClick={() => onPlaylistKeyword?.(tag)}
       className="player-keyword-tag player-playlist-tag rounded-full px-2 py-0.5 text-[11px] font-medium"
       style={{ ["--playlist-accent" as string]: playlistColor(tag.id) }}
@@ -1363,7 +1368,7 @@ function MobilePlayerInfo({
     />
   ) : (
     <p className="mt-2.5 border-t border-white/10 pt-2.5 text-xs leading-relaxed whitespace-pre-line text-white/80 md:text-sm">
-      등록된 상세 설명이 없습니다.
+      {ui("등록된 상세 설명이 없습니다.")}
     </p>
   );
 
@@ -1446,6 +1451,7 @@ function VideoCard({
   onToggleWatchLater: () => void;
   onRemoveRecent?: () => void;
 }) {
+  const ui = useText();
   const parsed = splitTitleHashtags(video.title);
   return (
     <article className="archive-list-card">
@@ -1466,21 +1472,21 @@ function VideoCard({
         <span className="ml-2 flex shrink-0 items-center">
           <button
             type="button"
-            aria-label="나중에 볼 동영상"
-            title="나중에 볼 동영상"
+            aria-label={ui("나중에 볼 동영상")}
+            title={ui("나중에 볼 동영상")}
             onClick={onToggleWatchLater}
             className={`flex h-8 w-8 items-center justify-center ${watchLater ? "text-[#c4b5fd]" : "text-slate-400"}`}
           >
             <BookmarkMark filled={watchLater} className="h-4 w-4" />
           </button>
-          <button type="button" aria-label="더보기" onClick={onMore} className="flex h-8 w-8 items-center justify-center">
+          <button type="button" aria-label={ui("더보기")} onClick={onMore} className="flex h-8 w-8 items-center justify-center">
             ⋮
           </button>
           {onRemoveRecent ? (
             <button
               type="button"
-              aria-label="최근 기록에서 삭제"
-              title="최근 기록에서 삭제"
+              aria-label={ui("최근 기록에서 삭제")}
+              title={ui("최근 기록에서 삭제")}
               onClick={onRemoveRecent}
               className="flex h-8 w-8 items-center justify-center text-slate-400"
             >
@@ -1508,21 +1514,22 @@ function MobilePlayerHeader({
   closeLabel?: string;
   className?: string;
 }) {
+  const ui = useText();
   return (
     <div
       className={`box-border flex max-w-full shrink-0 items-center justify-between px-4 pt-[max(12px,env(safe-area-inset-top))] pb-2.5 ${
         className || "w-full"
       }`}
     >
-      {mini?<button type="button" className="ikh-player-btn" onClick={onMove}>{ "위치 이동" }</button>:<PlayerHomeLogo onClick={onHome} />}
-      {onToggle && <button type="button" className="ikh-player-btn ml-auto mr-2" onClick={onToggle}>{mini?"↗ 확대":"↘ 작게 보기"}</button>}
+      {mini?<button type="button" className="ikh-player-btn" onClick={onMove}>{ ui("위치 이동") }</button>:<PlayerHomeLogo onClick={onHome} />}
+      {onToggle && <button type="button" className="ikh-player-btn ml-auto mr-2" onClick={onToggle}>{mini?ui("↗ 확대"):ui("↘ 작게 보기")}</button>}
       <button
         type="button"
-        aria-label={closeLabel}
+        aria-label={ui(closeLabel)}
         onClick={onClose}
         className="ikh-player-btn"
       >
-        ✕ 닫기
+        {ui("✕ 닫기")}
       </button>
     </div>
   );
@@ -1646,6 +1653,7 @@ function TabButton({
   tabId?: string;
   onClick: () => void;
 }) {
+  const ui = useText();
   return (
     <button
       type="button"
@@ -1653,8 +1661,8 @@ function TabButton({
       role={tabId ? "tab" : undefined}
       data-tab={tabId}
       aria-selected={tabId ? active : undefined}
-      aria-label={icon === "bookmark" ? "나중에 볼 동영상" : label}
-      title={icon === "bookmark" ? "나중에 볼 동영상" : undefined}
+      aria-label={icon === "bookmark" ? ui("나중에 볼 동영상") : ui(label)}
+      title={icon === "bookmark" ? ui("나중에 볼 동영상") : undefined}
       className={`mobile-bottom-tab relative flex h-full w-full min-w-0 shrink-0 flex-col items-center justify-center gap-0.5 px-0.5 text-[10px] font-semibold ${
         active ? "text-white" : "text-slate-400"
       }`}
@@ -1668,7 +1676,7 @@ function TabButton({
           {lines[1]}
         </span>
       ) : (
-        <span className="mobile-bottom-tab-label">{label}</span>
+        <span className="mobile-bottom-tab-label">{ui(label)}</span>
       )}
     </button>
   );
@@ -1687,12 +1695,13 @@ function UtilityTabButton({
   filled?: boolean;
   onClick: () => void;
 }) {
+  const ui = useText();
   return (
     <button
       type="button"
       onClick={onClick}
-      aria-label={label}
-      title={label}
+      aria-label={ui(label)}
+      title={ui(label)}
       className={`mobile-bottom-utility relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
         active ? (icon === "bookmark" ? "bg-[#c4b5fd]/15 text-[#c4b5fd]" : icon === "clock" ? "bg-white/12 text-white" : "bg-sky-300/15 text-sky-200") : "text-slate-400"
       }`}

@@ -1,5 +1,7 @@
 "use client";
 
+import { useText, LanguagePicker } from "./language";
+
 import type { ChartContext } from "./chart-display";
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -402,6 +404,7 @@ export function VideoMetaLine({
   onMember?: (name: string) => void;
   className?: string;
 }) {
+  const ui = useText();
   const names = memberNames(video);
   const channel = displayChannelName(video);
   const kind = videoCategoryMeta(video, section);
@@ -423,7 +426,7 @@ export function VideoMetaLine({
               className="text-inherit transition hover:text-[var(--text)]"
             >
               {index > 0 ? ", " : ""}
-              {name}
+              {ui(name)}
             </button>
           ))}
           {channel ? ` · ${channel}` : ""}
@@ -522,6 +525,7 @@ export function PlayerDetails({
   forceOpen?: boolean;
   onSeek?: (time: number) => void;
 }) {
+  const ui = useText();
   const [open, setOpen] = useState(forceOpen);
   const [overflows, setOverflows] = useState(false);
   const textRef = useRef<HTMLParagraphElement | null>(null);
@@ -558,7 +562,7 @@ export function PlayerDetails({
           data-description-note
           className={`mt-1.5 text-[11px] leading-4 ${youtube ? "text-white/50" : "text-[var(--text-muted)]"}`}
         >
-          YouTube 원본 설명은 해시태그로만 구성되어 있습니다.
+          {ui("YouTube 원본 설명은 해시태그로만 구성되어 있습니다.")}
         </p>
       ) : null}
       {shownTags.length > 0 ? (
@@ -583,7 +587,7 @@ export function PlayerDetails({
                 : "text-[12px] font-medium text-[var(--text-muted)] transition hover:text-[var(--text)]"
             }
           >
-            {youtube ? (open ? "간략히" : "...더보기") : open ? "접기 ▴" : "더보기 ▾"}
+            {youtube ? (open ? ui("간략히") : ui("...더보기")) : open ? ui("접기 ▴") : ui("더보기 ▾")}
           </button>
         </div>
       ) : null}
@@ -592,14 +596,15 @@ export function PlayerDetails({
 }
 
 export function ShortsYoutubeLink({ videoId }: { videoId: string }) {
+  const ui = useText();
   return (
     <a
       data-shorts-original-link
       href={`https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`}
       target="_blank"
       rel="noopener noreferrer"
-      title="YouTube에서 보기"
-      aria-label="YouTube에서 보기"
+      title={ui("YouTube에서 보기")}
+      aria-label={ui("YouTube에서 보기")}
       className="inline-flex min-h-8 min-w-9 shrink-0 items-center justify-center rounded-md px-1 focus-visible:outline-2 focus-visible:outline-sky-400"
       onClick={(event) => event.stopPropagation()}
       onPointerDown={(event) => event.stopPropagation()}
@@ -677,6 +682,7 @@ export function PlayerInfoPanel({
   onSeek?: (time: number) => void;
   className?: string;
 }) {
+  const ui = useText();
   const title = splitTitleHashtags(video.title).title || video.title;
   const description = simplifiedDescription(video.description);
   const hashtags = originalHashtags(video);
@@ -712,7 +718,7 @@ export function PlayerInfoPanel({
         style={memberAccent ? { ["--tag-accent" as string]: memberAccent } : undefined}
       >
         <span className="player-keyword-tag-dot" aria-hidden="true" />
-        {tag.label}
+        {tag.kind === "member" ? ui(tag.label) : tag.label}
       </button>
     );
   });
@@ -723,8 +729,8 @@ export function PlayerInfoPanel({
       type="button"
       data-kind="playlist"
       data-playlist-id={tag.id}
-      title={`${tag.title} 재생목록 영상만 보기`}
-      aria-label={`${tag.title} 재생목록 영상만 보기`}
+      title={ui("{n} 재생목록 영상만 보기", tag.title)}
+      aria-label={ui("{n} 재생목록 영상만 보기", tag.title)}
       onClick={() => onPlaylist?.(tag)}
       className={`player-keyword-tag player-playlist-tag rounded-full font-medium ${
         slim && !wrapTags ? "px-2 py-0.5 text-[11px]" : "px-3 py-1 text-xs"
@@ -760,7 +766,7 @@ export function PlayerInfoPanel({
           <PlayerDetails key={video.video_id} text={description} youtube onSeek={onSeek} />
         ) : (
           <p className="mt-2.5 border-t border-white/10 pt-2.5 text-xs leading-relaxed text-white/80 md:text-sm">
-            등록된 상세 설명이 없습니다.
+            {ui("등록된 상세 설명이 없습니다.")}
           </p>
         )}
         {actions ? <div className="mt-2.5">{actions}</div> : null}
@@ -773,7 +779,7 @@ export function PlayerInfoPanel({
       <PlayerDetails key={video.video_id} text={description} hashtags={hashtags} youtube onSeek={onSeek} />
     ) : (
       <p className="mt-2.5 border-t border-white/10 pt-2.5 text-xs leading-relaxed whitespace-pre-line text-white/80 md:text-sm">
-        등록된 상세 설명이 없습니다.
+        {ui("등록된 상세 설명이 없습니다.")}
       </p>
     );
     return (
@@ -910,6 +916,7 @@ function NoticeThumb({ notice, className }: { notice: NoticePost; className?: st
 }
 
 function NoticeViewer({ notice, onClose }: { notice: NoticePost; onClose: () => void }) {
+  const ui = useText();
   const [copied, setCopied] = useState(false);
 
   async function copyNoticeText() {
@@ -928,7 +935,7 @@ function NoticeViewer({ notice, onClose }: { notice: NoticePost; onClose: () => 
   }
 
   return (
-    <section className="surface-card mb-6 overflow-hidden rounded-2xl border" aria-label="공지">
+    <section className="surface-card mb-6 overflow-hidden rounded-2xl border" aria-label={ui("공지")}>
       <div className={`notice-viewer-media ${notice.thumbnail_url ? "" : "is-text"}`.trim()}>
         <NoticeThumb notice={notice} className="h-full w-full object-cover" />
       </div>
@@ -953,24 +960,24 @@ function NoticeViewer({ notice, onClose }: { notice: NoticePost; onClose: () => 
             onClick={copyNoticeText}
             className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--bg-chip)] px-3 text-[12px] font-medium text-[var(--text-muted)] transition-all duration-500 hover:bg-[var(--bg-chip-hover)] hover:text-[var(--text)] active:scale-95"
           >
-            {copied ? "복사됨 ✓" : "본문 복사"}
+            {copied ? ui("복사됨 ✓") : ui("본문 복사")}
           </button>
           <a
             href={notice.url}
             target="_blank"
             rel="noreferrer"
-            aria-label="YouTube 원문"
-            title="YouTube 원문"
+            aria-label={ui("YouTube 원문")}
+            title={ui("YouTube 원문")}
             className="youtube-logo-btn player-fav-btn"
           >
             <YoutubeLogoMark />
-            <span className="fav-star-tip">YouTube 원문</span>
+            <span className="fav-star-tip">{ui("YouTube 원문")}</span>
           </a>
         </div>
         <div className="flex flex-wrap items-center gap-3 text-[12px] text-[var(--text-muted)]">
           <span>{formatDate(notice.date)}</span>
           <button type="button" onClick={onClose} className="text-[var(--text-muted)] hover:text-[var(--text)]">
-            목록으로
+            {ui("목록으로")}
           </button>
         </div>
       </div>
@@ -1919,6 +1926,7 @@ export function Gallery({
   today: string;
   lastUpdated: string | null;
 }) {
+  const ui = useText();
   const initialContent =
     contents.find((video) => video.video_id === initialVideoId) ?? null;
   const initialBerriz = videos.find((video) => video.video_id === initialVideoId) ?? null;
@@ -3430,7 +3438,7 @@ export function Gallery({
     });
   }
 
-  const yearLabel = year === "all" ? "연도" : year;
+  const yearLabel = year === "all" ? ui("연도") : year;
   const focusMode = playing !== null || viewingNotice !== null;
   const themeGlow = themeAccent(
     usesContentScope(section) ? contentGroup : group,
@@ -3551,7 +3559,7 @@ export function Gallery({
       onClear: () => setContentCategoryFilter(null),
     });
   }
-  if (pcPremium && month !== "all") activeFilterChips.push({id:"pc-month",label: `${Number(month)}월`,onClear:()=>setPcMonth("all")});
+  if (pcPremium && month !== "all") activeFilterChips.push({id:"pc-month",label: String(Number(month)) + ui("월"),onClear:()=>setPcMonth("all")});
   if (year !== "all") {
     activeFilterChips.push({
       id: "year",
@@ -3576,7 +3584,7 @@ export function Gallery({
   if (channelFilter) {
     activeFilterChips.push({
       id: "channel",
-      label: `채널: ${channelFilter}`,
+      label: ui("채널: {n}", channelFilter),
       onClear: () => setChannelFilter(""),
     });
   }
@@ -3611,7 +3619,7 @@ export function Gallery({
   }
 
   function clearWatchLaterHistory() {
-    if (!window.confirm("나중에 볼 동영상 목록을 비울까요?")) return;
+    if (!window.confirm(ui("나중에 볼 동영상 목록을 비울까요?"))) return;
     setWatchLater([]);
     writeJson(WATCH_LATER_KEY, []);
   }
@@ -3899,7 +3907,7 @@ onAll={selectAllGroups}
               <div className="console-category-row">
               <div className="console-category-pills">
               {section === "contents" ? (
-                <div className="content-bucket-bar flex flex-nowrap items-center gap-1.5 overflow-x-auto" role="group" aria-label="컨텐츠 분류">
+                <div className="content-bucket-bar flex flex-nowrap items-center gap-1.5 overflow-x-auto" role="group" aria-label={ui("컨텐츠 분류")}>
                   {CONTENT_BUCKETS.map((bucket) => (
                     <button
                       key={bucket.id}
@@ -3909,7 +3917,7 @@ onAll={selectAllGroups}
                       onClick={() => selectContentBucket(bucket.id)}
                       className={`content-bucket-pill glass-pill h-9 whitespace-nowrap shrink-0 transition-all duration-200 active:scale-95 ${contentBucket === bucket.id ? "is-active theme-glow-active" : ""}`}
                     >
-                      {bucket.label}
+                      {ui(bucket.label)}
                     </button>
                   ))}
                 </div>
@@ -3919,7 +3927,7 @@ onAll={selectAllGroups}
                 {searchOpen ? (
                   <ArchiveSearch
                     id={section === "contents" ? "content-title-search" : "live-title-search"}
-                    label={pcPremium ? searchLabel(section) : section === "contents" ? "컨텐츠 제목 검색" : "라이브 제목 검색"}
+                    label={pcPremium ? ui(searchLabel(section)) : section === "contents" ? ui("컨텐츠 제목 검색") : ui("라이브 제목 검색")}
                     query={query}
                     inputRef={searchInputRef}
                     onQuery={setQuery}
@@ -3931,10 +3939,10 @@ onAll={selectAllGroups}
                 ) : null}
                 <button
                   type="button"
-                  aria-label="검색"
+                  aria-label={ui("검색")}
                   aria-expanded={searchOpen}
                   aria-pressed={Boolean(query)}
-                  title="검색"
+                  title={ui("검색")}
                   onClick={() => {
                     if (searchOpen && !query) {
                       setSearchOpen(false);
@@ -3949,18 +3957,18 @@ onAll={selectAllGroups}
               </div>
               </div>
               {activeFilterChips.length > 0 ? (
-                <div className="active-filter-bar" role="region" aria-label="적용 중인 필터">
+                <div className="active-filter-bar" role="region" aria-label={ui("적용 중인 필터")}>
                   <div className="active-filter-chips">
                     {activeFilterChips.map((chip) => (
                       <span
                         key={chip.id}
                         className={`active-filter-chip${chip.id === "watch-later" ? " is-watch-later" : ""}${bucketExclude && (chip.id === "bucket" || chip.id === "shorts-bucket" || chip.id === "youtube-bucket" || chip.id === "berriz-bucket") ? " is-except" : ""}`}
-                        title={chip.id === "watch-later" ? "나중에 볼 동영상" : undefined}
+                        title={chip.id === "watch-later" ? ui("나중에 볼 동영상") : undefined}
                       >
                         {chip.id === "watch-later" ? (
                           <span className="watch-later-chip" aria-hidden="true">
                             <BookmarkMark filled className="h-3.5 w-3.5" />
-                            <span className="fav-star-tip">나중에 볼 동영상</span>
+                            <span className="fav-star-tip">{ui("나중에 볼 동영상")}</span>
                           </span>
                         ) : chip.id === "bucket" || chip.id === "shorts-bucket" || chip.id === "youtube-bucket" || chip.id === "berriz-bucket" ? (
                           <>
@@ -3968,7 +3976,7 @@ onAll={selectAllGroups}
                               ✦
                             </span>
                             <button type="button" className="truncate" onClick={toggleCategoryExclude}>
-                              {filterChipLabel(chip.label)}
+                              {(chip.id.startsWith("member-") || chip.id.includes("bucket") ? ui(filterChipLabel(chip.label)) : chip.label)}
                             </button>
                           </>
                         ) : (
@@ -3976,14 +3984,14 @@ onAll={selectAllGroups}
                             <span className="active-filter-spark" aria-hidden="true">
                               ✦
                             </span>
-                            <span className="truncate">{filterChipLabel(chip.label)}</span>
+                            <span className="truncate">{(chip.id.startsWith("member-") || chip.id.includes("bucket") ? ui(filterChipLabel(chip.label)) : chip.label)}</span>
                           </>
                         )}
                         <button
                           type="button"
                           className="active-filter-clear"
                           aria-label={
-                            chip.id === "watch-later" ? "나중에 볼 동영상 필터 해제" : `${chip.label} 필터 해제`
+                            chip.id === "watch-later" ? ui("나중에 볼 동영상 필터 해제") : ui("{n} 필터 해제", chip.id === "query" ? chip.label : ui(chip.label))
                           }
                           onClick={chip.onClear}
                         >
@@ -3993,7 +4001,7 @@ onAll={selectAllGroups}
                     ))}
                   </div>
                   <button type="button" className="active-filter-reset" onClick={resetFilters}>
-                    전체 초기화 ↺
+                    {ui("전체 초기화 ↺")}
                   </button>
                 </div>
               ) : null}
@@ -4001,7 +4009,7 @@ onAll={selectAllGroups}
               <div
                 className="archive-toolbar relative flex w-full max-w-full items-center justify-between gap-2 overflow-visible z-50"
                 role="toolbar"
-                aria-label="정렬, 연도"
+                aria-label={ui("정렬, 연도")}
               >
                 <div className="flex min-w-0 flex-wrap items-center gap-1.5 justify-self-start">
                   <div ref={yearMenuRef} className="relative z-50 shrink-0">
@@ -4017,7 +4025,7 @@ onAll={selectAllGroups}
                       <div
                         className="absolute top-[calc(100%+0.4rem)] left-0 z-50 min-w-[8.5rem] overflow-hidden rounded-xl border border-white/10 bg-[#181B2C] py-1 shadow-2xl"
                         role="menu"
-                        aria-label="연도 선택"
+                        aria-label={ui("연도 선택")}
                       >
                         <YearOption
                           active={year === "all"}
@@ -4026,7 +4034,7 @@ onAll={selectAllGroups}
                             setYearOpen(false);
                           }}
                         >
-                          전체 연도
+                          {ui("전체 연도")}
                         </YearOption>
                         {yearOptions.map((item) => (
                           <YearOption
@@ -4043,7 +4051,7 @@ onAll={selectAllGroups}
                       </div>
                     ) : null}
                   </div>
-                  {pcPremium && year !== "all" && <select className="toolbar-text h-9 max-w-[76px] text-xs" value={month} aria-label="월 선택" onChange={e => setPcMonth(e.target.value)}><option value="all">전체 월</option>{Array.from({length:12}, (_, i) => <option key={i} value={String(i+1).padStart(2,"0")}>{i+1}월</option>)}</select>}
+                  {pcPremium && year !== "all" && <select className="toolbar-text h-9 max-w-[76px] text-xs" value={month} aria-label={ui("월 선택")} onChange={e => setPcMonth(e.target.value)}><option value="all">{ui("전체 월")}</option>{Array.from({length:12}, (_, i) => <option key={i} value={String(i+1).padStart(2,"0")}>{i+1}{ui("월")}</option>)}</select>}
                   {(section === "contents" || section === "shorts") && contentGroup === "IVE" ? (
                     <div ref={playlistMenuRef} className="relative z-50 shrink-0">
                       <button
@@ -4052,13 +4060,13 @@ onAll={selectAllGroups}
                         onClick={() => setPlaylistOpen((open) => !open)}
                         className={`toolbar-text h-9 whitespace-nowrap shrink-0 text-xs sm:text-sm ${playlistFilter ? "is-active" : ""}`}
                       >
-                        {playlistFilter ? `[${eraPlaylistLabel(playlistFilter)}]` : "재생목록"} ▾
+                        {playlistFilter ? `[${eraPlaylistLabel(playlistFilter)}]` : ui("재생목록")} ▾
                       </button>
                       {playlistOpen ? (
                         <div
                           className="absolute top-[calc(100%+0.4rem)] left-0 z-50 min-w-[11.5rem] overflow-hidden rounded-xl border border-white/10 bg-[#181B2C] py-1 shadow-2xl"
                           role="menu"
-                          aria-label="빠른 재생목록"
+                          aria-label={ui("빠른 재생목록")}
                         >
                           <YearOption
                             active={playlistFilter === null}
@@ -4086,14 +4094,14 @@ onAll={selectAllGroups}
                     </div>
                   ) : null}
                 </div>
-                <div className="sort-toggle shrink-0 whitespace-nowrap max-md:mx-auto md:absolute md:left-1/2 md:-translate-x-1/2" role="group" aria-label="정렬">
+                <div className="sort-toggle shrink-0 whitespace-nowrap max-md:mx-auto md:absolute md:left-1/2 md:-translate-x-1/2" role="group" aria-label={ui("정렬")}>
                     <button
                       type="button"
                       aria-pressed={sort === "newest"}
                       onClick={() => setSort("newest")}
                       className={`whitespace-nowrap shrink-0 rounded-full border border-white/10 bg-white/5 text-xs sm:text-sm transition-all duration-200 active:scale-95 ${sort === "newest" ? "is-active" : ""}`}
                     >
-                      최신순
+                      {ui("최신순")}
                     </button>
                     <button
                       type="button"
@@ -4101,26 +4109,27 @@ onAll={selectAllGroups}
                       onClick={() => setSort("oldest")}
                       className={`whitespace-nowrap shrink-0 rounded-full border border-white/10 bg-white/5 text-xs sm:text-sm transition-all duration-200 active:scale-95 ${sort === "oldest" ? "is-active" : ""}`}
                     >
-                      날짜순
+                      {ui("날짜순")}
                     </button>
                 </div>
                 <div className="flex shrink-0 items-center justify-self-end gap-2">
+                  <LanguagePicker />
                   <button
                     type="button"
-                    aria-label="나중에 볼 동영상"
+                    aria-label={ui("나중에 볼 동영상")}
                     aria-pressed={watchLaterOnly}
-                    title="나중에 볼 동영상"
+                    title={ui("나중에 볼 동영상")}
                     onClick={selectWatchLater}
                     className={`icon-tool utility-icon watch-later-btn flex h-9 w-9 items-center justify-center rounded-full border border-white/10 border-t-white/20 bg-white/5 transition-all hover:border-white/25 hover:bg-white/15 active:scale-90 ${watchLaterOnly ? "is-active" : ""}`}
                   >
                     <BookmarkMark filled={watchLaterOnly} className="h-4 w-4" strokeWidth={1.75} />
-                    <span className="fav-star-tip">나중에 볼 동영상</span>
+                    <span className="fav-star-tip">{ui("나중에 볼 동영상")}</span>
                   </button>
                   <button
                     type="button"
-                    aria-label="최근 시청 기록"
+                    aria-label={ui("최근 시청 기록")}
                     aria-pressed={recentOnly}
-                    title="최근 기록"
+                    title={ui("최근 기록")}
                     onClick={selectRecent}
                     className={`icon-tool utility-icon flex h-9 w-9 items-center justify-center rounded-full border border-white/10 border-t-white/20 bg-white/5 transition-all hover:border-white/25 hover:bg-white/15 active:scale-90 ${recentOnly ? "is-active" : ""}`}
                   >
@@ -4128,8 +4137,8 @@ onAll={selectAllGroups}
                   </button>
                   <button
                     type="button"
-                    aria-label="업데이트 내역"
-                    title="업데이트 내역"
+                    aria-label={ui("업데이트 내역")}
+                    title={ui("업데이트 내역")}
                     onClick={() => setReleaseNotesOpen(true)}
                     className={`icon-tool utility-icon flex h-9 w-9 items-center justify-center rounded-full border border-white/10 border-t-white/20 bg-white/5 transition-all hover:border-white/25 hover:bg-white/15 active:scale-90 ${releaseNotesOpen ? "is-active" : ""}`}
                   >
@@ -4137,12 +4146,12 @@ onAll={selectAllGroups}
                   </button>
                   <Link
                     href="/download"
-                    aria-label="앱 다운로드"
-                    title="앱 다운로드"
+                    aria-label={ui("앱 다운로드")}
+                    title={ui("앱 다운로드")}
                     className="icon-tool utility-icon download-icon flex h-9 w-9 items-center justify-center rounded-full border border-white/10 border-t-white/20 bg-white/5 text-[#D5B58B] transition-all hover:border-[#AA8E69] hover:bg-white/15 active:scale-90"
                   >
                     <DownloadMark className="h-4 w-4" strokeWidth={1.75} />
-                    <span className="fav-star-tip">앱 다운로드</span>
+                    <span className="fav-star-tip">{ui("앱 다운로드")}</span>
                   </Link>
                 </div>
               </div>
@@ -4186,7 +4195,7 @@ onAll={selectAllGroups}
               </div>
               <button
                 type="button"
-                aria-label="쇼츠 닫기"
+                aria-label={ui("쇼츠 닫기")}
                 onClick={() => closePlayer("back")}
                 className="absolute top-4 right-4 z-[9998] hidden h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-black/70 text-[18px] font-semibold leading-none text-white max-md:flex"
               >
@@ -4194,7 +4203,7 @@ onAll={selectAllGroups}
               </button>
               <section
                 className="flex h-screen w-full items-center justify-center gap-4 max-md:h-full max-md:gap-2 max-md:px-2 max-md:pt-14"
-                aria-label="재생 중인 쇼츠"
+                aria-label={ui("재생 중인 쇼츠")}
               >
                 <div className="flex items-center justify-center max-md:gap-2 md:flex-row md:gap-4">
                 <div className="flex items-center gap-2 md:contents">
@@ -4213,9 +4222,9 @@ onAll={selectAllGroups}
                 <div className="shorts-action-rail flex shrink-0 flex-col items-center gap-2.5 pb-1">
                   <button
                     type="button"
-                    aria-label="상세 설명"
+                    aria-label={ui("상세 설명")}
                     aria-pressed={shortsDetailsOpen}
-                    title="상세 설명"
+                    title={ui("상세 설명")}
                     onClick={() =>
                       setShortsDetailsOpen((open) => !open)
                     }
@@ -4225,21 +4234,21 @@ onAll={selectAllGroups}
                   </button>
                   <button
                     type="button"
-                    aria-label="나중에 볼 동영상"
+                    aria-label={ui("나중에 볼 동영상")}
                     aria-pressed={watchLaterSet.has(playing.video_id)}
-                    title="나중에 볼 동영상"
+                    title={ui("나중에 볼 동영상")}
                     onClick={() => toggleWatchLater(playing.video_id)}
                     className={`watch-later-btn player-fav-btn ${
                       watchLaterSet.has(playing.video_id) ? "is-watch-later-active" : ""
                     }`}
                   >
                     <BookmarkMark filled={watchLaterSet.has(playing.video_id)} className="h-[17px] w-[17px]" />
-                    <span className="fav-star-tip">나중에 볼 동영상</span>
+                    <span className="fav-star-tip">{ui("나중에 볼 동영상")}</span>
                   </button>
                   <button
                     type="button"
-                    aria-label="이전 영상"
-                    title="이전 영상"
+                    aria-label={ui("이전 영상")}
+                    title={ui("이전 영상")}
                     onClick={() => playAdjacent(-1)}
                     disabled={!canPlayPrev}
                     className="player-fav-btn disabled:cursor-not-allowed disabled:opacity-35"
@@ -4248,8 +4257,8 @@ onAll={selectAllGroups}
                   </button>
                   <button
                     type="button"
-                    aria-label="다음 영상"
-                    title="다음 영상"
+                    aria-label={ui("다음 영상")}
+                    title={ui("다음 영상")}
                     onClick={() => playAdjacent(1)}
                     disabled={!canPlayNext}
                     className="player-fav-btn disabled:cursor-not-allowed disabled:opacity-35"
@@ -4310,7 +4319,7 @@ onAll={selectAllGroups}
                       ? ""
                       : "cinema-player-frame aspect-video w-full max-h-[54vh] overflow-hidden rounded-xl"
                   }`}
-                  aria-label="재생 중인 영상"
+                  aria-label={ui("재생 중인 영상")}
                 >
                   <div
                     ref={liveReplay ? undefined : playerFrameRef}
@@ -4353,48 +4362,48 @@ onAll={selectAllGroups}
                 {section === "shorts" ? null : (
                   <div className={`cinema-action-rail col-start-2 row-start-1 flex shrink-0 flex-col items-center justify-end gap-2.5 self-end ${pcPremium && pcWide ? "pc-wide-action-rail" : ""}`}>
                     {pcPremium && (
-                      <button type="button" className="player-fav-btn" aria-label={pcWide ? "기본 화면" : "대형 화면"} title={pcWide ? "기본 화면" : "대형 화면"} aria-pressed={pcWide} onClick={() => setPcWide(w => !w)}>
+                      <button type="button" className="player-fav-btn" aria-label={pcWide ? ui("기본 화면") : ui("대형 화면")} title={pcWide ? ui("기본 화면") : ui("대형 화면")} aria-pressed={pcWide} onClick={() => setPcWide(w => !w)}>
                         <svg aria-hidden="true" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
                           <rect x="3" y="5" width="18" height="14" rx="2" />
                           {pcWide ? <path d="M5 9h4v4m10 2h-4v-4" /> : <path d="M10 8H6v4m8 4h4v-4" />}
                         </svg>
-                        <span className="fav-star-tip">{pcWide ? "기본 화면" : "대형 화면"}</span>
+                        <span className="fav-star-tip">{pcWide ? ui("기본 화면") : ui("대형 화면")}</span>
                       </button>
                     )}
                     <button
                       type="button"
-                      aria-label="나중에 볼 동영상"
+                      aria-label={ui("나중에 볼 동영상")}
                       aria-pressed={watchLaterSet.has(playing.video_id)}
-                      title="나중에 볼 동영상"
+                      title={ui("나중에 볼 동영상")}
                       onClick={() => toggleWatchLater(playing.video_id)}
                       className={`watch-later-btn player-fav-btn ${
                         watchLaterSet.has(playing.video_id) ? "is-watch-later-active" : ""
                       }`}
                     >
                       <BookmarkMark filled={watchLaterSet.has(playing.video_id)} className="h-[16px] w-[16px]" />
-                      <span className="fav-star-tip">나중에 볼 동영상</span>
+                      <span className="fav-star-tip">{ui("나중에 볼 동영상")}</span>
                     </button>
                     <button
                       type="button"
-                      aria-label="이전 영상"
-                      title="이전 영상"
+                      aria-label={ui("이전 영상")}
+                      title={ui("이전 영상")}
                       onClick={() => playAdjacent(-1)}
                       disabled={!canPlayPrev}
                       className="player-fav-btn disabled:cursor-not-allowed disabled:opacity-35"
                     >
                       <svg aria-hidden="true" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M6 15l6-6 6 6" /></svg>
-                      <span className="fav-star-tip">이전 영상</span>
+                      <span className="fav-star-tip">{ui("이전 영상")}</span>
                     </button>
                     <button
                       type="button"
-                      aria-label="다음 영상"
-                      title="다음 영상"
+                      aria-label={ui("다음 영상")}
+                      title={ui("다음 영상")}
                       onClick={() => playAdjacent(1)}
                       disabled={!canPlayNext}
                       className="player-fav-btn disabled:cursor-not-allowed disabled:opacity-35"
                     >
                       <svg aria-hidden="true" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg>
-                      <span className="fav-star-tip">다음 영상</span>
+                      <span className="fav-star-tip">{ui("다음 영상")}</span>
                     </button>
                   </div>
                 )}
@@ -4425,16 +4434,16 @@ onAll={selectAllGroups}
                     >
                       <button
                         type="button"
-                        aria-label="나중에 볼 동영상"
+                        aria-label={ui("나중에 볼 동영상")}
                         aria-pressed={watchLaterSet.has(playing.video_id)}
-                        title="나중에 볼 동영상"
+                        title={ui("나중에 볼 동영상")}
                         onClick={() => toggleWatchLater(playing.video_id)}
                         className={`inline-flex h-9 items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 text-[12px] font-medium text-[var(--text)] ${
                           watchLaterSet.has(playing.video_id) ? "text-[#c4b5fd]" : ""
                         }`}
                       >
                         <BookmarkMark filled={watchLaterSet.has(playing.video_id)} className="h-[16px] w-[16px]" />
-                        나중에 볼 동영상
+                        {ui("나중에 볼 동영상")}
                       </button>
                       <button
                         type="button"
@@ -4442,7 +4451,7 @@ onAll={selectAllGroups}
                         disabled={!canPlayPrev}
                         className="ml-auto inline-flex h-9 items-center rounded-full border border-white/15 bg-white/5 px-3 text-[12px] font-medium text-[var(--text)] disabled:cursor-not-allowed disabled:opacity-35"
                       >
-                        ‹ 이전 영상
+                        {ui("‹ 이전 영상")}
                       </button>
                       <button
                         type="button"
@@ -4450,7 +4459,7 @@ onAll={selectAllGroups}
                         disabled={!canPlayNext}
                         className="inline-flex h-9 items-center rounded-full border border-white/15 bg-white/5 px-3 text-[12px] font-medium text-[var(--text)] disabled:cursor-not-allowed disabled:opacity-35"
                       >
-                        다음 영상 ›
+                        {ui("다음 영상 ›")}
                       </button>
                     </div>
                     </div>
@@ -4484,25 +4493,25 @@ onAll={selectAllGroups}
         {watchLaterOnly ? (
           <div className="mb-5 flex items-center justify-between gap-3">
             <p className="text-[12px] tracking-tight text-[var(--text-muted)]">
-              나중에 볼 동영상은 현재 브라우저에 자동 저장됩니다
+              {ui("나중에 볼 동영상은 현재 브라우저에 자동 저장됩니다")}
             </p>
             <button
               type="button"
               onClick={clearWatchLaterHistory}
               className="shrink-0 text-[13px] font-medium text-[var(--text-muted)] transition hover:text-[var(--text)]"
             >
-              기록 비우기
+              {ui("기록 비우기")}
             </button>
           </div>
         ) : recentOnly ? (
           <div className="mb-5 flex items-center justify-between gap-3">
             <p className="text-[12px] tracking-tight text-[var(--text-muted)]">
-              최근 시청 기록은 현재 브라우저에 자동 저장됩니다
+              {ui("최근 시청 기록은 현재 브라우저에 자동 저장됩니다")}
             </p>
             <button
               type="button"
-              aria-label="전체 기록 비우기"
-              title="전체 기록 비우기"
+              aria-label={ui("전체 기록 비우기")}
+              title={ui("전체 기록 비우기")}
               onClick={clearRecentHistory}
               disabled={recentIds.length === 0}
               className="icon-tool utility-icon flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/10 border-t-white/20 bg-white/5 text-[var(--text-muted)] transition-all hover:border-white/25 hover:bg-white/15 hover:text-[var(--text)] active:scale-90 disabled:cursor-not-allowed disabled:opacity-35"
@@ -4516,8 +4525,8 @@ onAll={selectAllGroups}
           <div className="archive-video-panel">
             <ArchiveSectionHead
               tone="video"
-              title={sectionListTitle(section)}
-              meta={`총 ${formatCount(listTotal)}개`}
+              title={ui(sectionListTitle(section))}
+              meta={ui("총 {n}개", formatCount(listTotal))}
             />
           </div>
         ) : null}
@@ -4527,7 +4536,7 @@ onAll={selectAllGroups}
             watchLaterOnly={watchLaterOnly}
             recentOnly={recentOnly}
             onShowAll={resetFilters}
-            fallback="조건에 맞는 영상이 없습니다."
+            fallback={ui("조건에 맞는 영상이 없습니다.")}
           />
         ) : (
           <ul
@@ -4551,7 +4560,7 @@ onAll={selectAllGroups}
               if (row.kind === "day") {
                 return (
                   <li key={row.key} className="recent-history-day col-span-full">
-                    {row.label}
+                    {ui(row.label)}
                   </li>
                 );
               }
@@ -4596,25 +4605,25 @@ onAll={selectAllGroups}
                       <span className="ml-2 inline-flex shrink-0 items-center gap-1">
                         <button
                           type="button"
-                          aria-label="나중에 볼 동영상"
+                          aria-label={ui("나중에 볼 동영상")}
                           aria-pressed={watchLaterSet.has(video.video_id)}
-                          title="나중에 볼 동영상"
+                          title={ui("나중에 볼 동영상")}
                           onClick={() => toggleWatchLater(video.video_id)}
                           className={`watch-later-btn player-fav-btn h-8 w-8 ${watchLaterSet.has(video.video_id) ? "is-watch-later-active" : ""}`}
                         >
                           <BookmarkMark filled={watchLaterSet.has(video.video_id)} className="h-4 w-4" />
-                          <span className="fav-star-tip">나중에 볼 동영상</span>
+                          <span className="fav-star-tip">{ui("나중에 볼 동영상")}</span>
                         </button>
                         {recentOnly ? (
                           <button
                             type="button"
-                            aria-label="최근 기록에서 삭제"
-                            title="최근 기록에서 삭제"
+                            aria-label={ui("최근 기록에서 삭제")}
+                            title={ui("최근 기록에서 삭제")}
                             onClick={() => removeRecentHistory(video.video_id)}
                             className="player-fav-btn h-8 w-8"
                           >
                             ✕
-                            <span className="fav-star-tip">기록에서 삭제</span>
+                            <span className="fav-star-tip">{ui("기록에서 삭제")}</span>
                           </button>
                         ) : null}
                       </span>
@@ -4638,7 +4647,7 @@ onAll={selectAllGroups}
             </p>
           ) : null}
           <p className="text-[12px] tracking-tight text-[var(--text-muted)]">
-            본 사이트는 비영리를 목적으로 운영하는 팬 페이지입니다. · © STARSHIP Entertainment. All rights reserved.
+            {ui("본 사이트는 비영리를 목적으로 운영하는 팬 페이지입니다. · © STARSHIP Entertainment. All rights reserved.")}
           </p>
         </div>
       </footer>
@@ -4647,11 +4656,11 @@ onAll={selectAllGroups}
         <button
           type="button"
           className="back-to-top"
-          aria-label="맨 위로"
+          aria-label={ui("맨 위로")}
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
         >
           <span aria-hidden="true">↑</span>
-          <span className="back-to-top-tip">맨 위로</span>
+          <span className="back-to-top-tip">{ui("맨 위로")}</span>
         </button>
       ) : null}
     </div>
@@ -4802,6 +4811,7 @@ function HoverPreviewThumb({
   badgeKind: ThumbKind;
   onOpenPlayer: () => void;
 }) {
+  const ui = useText();
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const hoverTimerRef = useRef<number | null>(null);
   const progressTimerRef = useRef<number | null>(null);
@@ -5023,7 +5033,7 @@ function HoverPreviewThumb({
               role="button"
               tabIndex={0}
               className="hover-preview-ctl"
-              aria-label={muted ? "미리보기 소리 켜기" : "미리보기 소리 끄기"}
+              aria-label={muted ? ui("미리보기 소리 켜기") : ui("미리보기 소리 끄기")}
               title={muted ? "[🔇]" : "[🔊]"}
               onMouseDown={stopPreviewControlEvent}
               onClick={(event) => {
@@ -5054,7 +5064,7 @@ function HoverPreviewThumb({
               role="button"
               tabIndex={0}
               className={`hover-preview-ctl ${captionsOn ? "is-on" : ""}`}
-              aria-label={captionsOn ? "미리보기 자막 끄기" : "미리보기 자막 켜기"}
+              aria-label={captionsOn ? ui("미리보기 자막 끄기") : ui("미리보기 자막 켜기")}
               aria-pressed={captionsOn}
               title="[CC]"
               onMouseDown={stopPreviewControlEvent}
@@ -5074,8 +5084,8 @@ function HoverPreviewThumb({
               role="button"
               tabIndex={0}
               className="hover-preview-ctl"
-              aria-label="크게 보기"
-              title="[⛶ 크게 보기]"
+              aria-label={ui("크게 보기")}
+              title={ui("[⛶ 크게 보기]")}
               onMouseDown={stopPreviewControlEvent}
               onClick={(event) => {
                 stopPreviewControlEvent(event);
@@ -5095,7 +5105,7 @@ function HoverPreviewThumb({
           <span
             className="hover-preview-progress"
             role="slider"
-            aria-label="미리보기 재생 위치"
+            aria-label={ui("미리보기 재생 위치")}
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={Math.round(previewProgress)}
@@ -5131,6 +5141,7 @@ function MemberPill({
   color?: string;
   ariaLabel?: string;
 }) {
+  const ui = useText();
   return (
     <button
       type="button"
@@ -5142,7 +5153,7 @@ function MemberPill({
       style={{ ["--member-color" as string]: color ?? signatureColor(name) }}
     >
       <span className="member-dot h-1.5 w-1.5 shrink-0 rounded-full bg-zinc-500" aria-hidden="true" />
-      {name}
+      {ui(name)}
     </button>
   );
 }
@@ -5164,13 +5175,14 @@ export function GroupMemberPanel({
   onAll?: () => void;
   layout?: "responsive" | "split";
 }) {
+  const ui = useText();
   const allActive = group === "all" && selected.length === 0;
   const allButton = onAll ? (
     <button
       type="button"
       aria-pressed={allActive}
-      aria-label="그룹 전체"
-      title="그룹 전체"
+      aria-label={ui("그룹 전체")}
+      title={ui("그룹 전체")}
       onClick={onAll}
       className={`group-all-pill${allActive ? " is-active" : ""}`}
     >
@@ -5213,8 +5225,8 @@ export function GroupMemberPanel({
             <button
               type="button"
               aria-pressed={allActive}
-              aria-label="그룹 전체"
-              title="그룹 전체"
+              aria-label={ui("그룹 전체")}
+              title={ui("그룹 전체")}
               onClick={onAll}
               className={`mobile-group-all${allActive ? " is-active" : ""}`}
             >
@@ -5371,6 +5383,7 @@ function SignatureBadge({
   lit?: boolean;
   onClick: () => void;
 }) {
+  const ui = useText();
   return (
     <button
       type="button"
@@ -5380,7 +5393,7 @@ function SignatureBadge({
       style={{ ["--sig-color" as string]: signatureColor(name) === "#A1A1AA" ? "#94A3B8" : signatureColor(name) }}
     >
       <span className="sig-dot h-1.5 w-1.5 rounded-full bg-zinc-500" aria-hidden="true" />
-      # {name}
+      # {ui(name)}
     </button>
   );
 }
@@ -5504,10 +5517,11 @@ export function PlayerCloseButton({
   onClick: () => void;
   label?: string;
 }) {
+  const ui = useText();
   return (
     <button
       type="button"
-      aria-label={label}
+      aria-label={ui(label)}
       onClick={onClick}
       className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/10 text-[15px] text-white transition hover:border-rose-400/50 hover:bg-rose-500/25"
     >
@@ -5523,16 +5537,17 @@ export function PlayerHomeLogo({
   onClick: () => void;
   className?: string;
 }) {
+  const ui = useText();
   return (
     <button
       type="button"
-      aria-label="홈으로 이동"
-      title="홈으로 이동"
+      aria-label={ui("홈으로 이동")}
+      title={ui("홈으로 이동")}
       onClick={onClick}
       className={`player-home-logo select-none shadow-none outline-none ring-0 focus:outline-none focus:ring-0 active:shadow-none [-webkit-tap-highlight-color:transparent] ${className.includes("absolute") || className.includes("fixed") ? "" : "relative"} ${className}`}
     >
       <span className="player-home-logo-word">IKAHIVE</span>
-      <span className="fav-star-tip player-home-tip">홈으로 이동</span>
+      <span className="fav-star-tip player-home-tip">{ui("홈으로 이동")}</span>
     </button>
   );
 }
@@ -5546,10 +5561,11 @@ export function PlayerHomeButton({
   className?: string;
   iconClassName?: string;
 }) {
+  const ui = useText();
   return (
-    <button type="button" aria-label="홈으로" title="홈으로" onClick={onClick} className={className}>
+    <button type="button" aria-label={ui("홈으로")} title={ui("홈으로")} onClick={onClick} className={className}>
       <HomeMark className={iconClassName} />
-      <span className="fav-star-tip">홈으로</span>
+      <span className="fav-star-tip">{ui("홈으로")}</span>
     </button>
   );
 }
@@ -5620,6 +5636,7 @@ function RecentClearDialog({
   onCancel: () => void;
   onConfirm: () => void;
 }) {
+  const ui = useText();
   useEffect(() => {
     if (!open) return;
     return lockBodyScroll();
@@ -5644,10 +5661,10 @@ function RecentClearDialog({
         className="w-full max-w-sm rounded-[28px] border border-white/10 border-t-white/15 bg-[#181D30]/95 p-5 shadow-2xl backdrop-blur-2xl"
       >
         <h2 id="recent-clear-title" className="text-[16px] font-bold text-white">
-          시청 기록을 모두 삭제할까요?
+          {ui("시청 기록을 모두 삭제할까요?")}
         </h2>
         <p className="mt-2 text-[13px] leading-5 text-[#94A3B8]">
-          최근 기록만 비웁니다. 나중에 볼 동영상, 재생목록과 영상 데이터는 그대로 남습니다.
+          {ui("최근 기록만 비웁니다. 나중에 볼 동영상, 재생목록과 영상 데이터는 그대로 남습니다.")}
         </p>
         <div className="mt-5 flex justify-end gap-2">
           <button
@@ -5655,14 +5672,14 @@ function RecentClearDialog({
             onClick={onCancel}
             className="h-10 rounded-full border border-white/10 bg-white/5 px-4 text-[13px] font-semibold text-slate-200"
           >
-            취소
+            {ui("취소")}
           </button>
           <button
             type="button"
             onClick={onConfirm}
             className="h-10 rounded-full border border-pink-400/35 bg-pink-500/10 px-4 text-[13px] font-bold text-white shadow-[0_0_12px_rgba(244,114,182,0.18)]"
           >
-            삭제
+            {ui("삭제")}
           </button>
         </div>
       </div>
@@ -5699,10 +5716,11 @@ function EmptyArchive({
   onShowAll: () => void;
   fallback: string;
 }) {
+  const ui = useText();
   const message = watchLaterOnly
-      ? "나중에 볼 동영상이 없습니다."
+      ? ui("나중에 볼 동영상이 없습니다.")
       : recentOnly
-        ? "최근 시청한 영상이 없습니다."
+        ? ui("최근 시청한 영상이 없습니다.")
         : fallback;
   return (
     <div className="surface-card rounded-2xl border border-dashed px-6 py-16 text-center">
@@ -5713,7 +5731,7 @@ function EmptyArchive({
           onClick={onShowAll}
           className="mt-4 text-[13px] font-medium text-[var(--text)] underline-offset-2 hover:underline"
         >
-          전체 아카이브 보기
+          {ui("전체 아카이브 보기")}
         </button>
       ) : null}
     </div>
@@ -5735,10 +5753,11 @@ function ArchiveSearch({
   onQuery: (value: string) => void;
   onClose: () => void;
 }) {
+  const ui = useText();
   return (
     <div className="archive-search archive-search-toolbar box-border flex h-8 w-40 max-w-[12rem] items-center sm:w-48">
       <label className="sr-only" htmlFor={id}>
-        {label}
+        {ui(label)}
       </label>
       <input
         ref={inputRef}
@@ -5753,7 +5772,7 @@ function ArchiveSearch({
       <button
         type="button"
         onClick={onClose}
-        aria-label="검색 닫기"
+        aria-label={ui("검색 닫기")}
         className="mr-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[12px] text-[var(--text-muted)] transition hover:bg-[var(--bg-elevated)] hover:text-[var(--text)]"
       >
         ✕
