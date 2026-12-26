@@ -42,3 +42,30 @@ test("only unresolved Korean prose goes to the local translator",async()=>{
   assert.deepEqual(seen,["반가워"]);
   assert.equal(text,"IVE '해야' Hello 💕 #IVE 240101");
 });
+
+test("festival editions, episode numbers and song titles keep their context", () => {
+  assert.equal(localTitle("제41회 골든디스크어워즈","en"),"41st Golden Disc Awards");
+  assert.equal(localTitle("제12회 골든디스크어워즈","en"),"12th Golden Disc Awards");
+  assert.equal(localTitle("제41회 골든디스크어워즈","ja"),"第41回 ゴールデンディスクアワード");
+  assert.equal(localTitle("주간아이돌 540회","ja"),"週刊アイドル 第540回");
+  assert.equal(localTitle("IVE - 해야 (HEYA)","en"),"IVE - HEYA");
+  assert.equal(localTitle("공부를 해야 한다","en"),"공부를 해야 한다");
+  assert.equal(localTitle("애프터 라이크 (After LIKE)","en"),"After LIKE");
+});
+
+test("translated festival tags work in descriptions and queries", () => {
+  const tag = "#2025SBS가요대전썸머";
+  const video = {title:"Test", description:tag};
+  for (const [lang, expected] of [["en","#2025SBSGayoDaejeonSummer"],["ja","#2025SBS歌謡大典サマー"]]) {
+    assert.equal(translatedTags([tag],lang)[0].text, expected);
+    assert.ok(matchesVideoQuery(video,expected));
+  }
+  assert.ok(matchesVideoQuery(video,tag));
+});
+
+test("reviewed phrases work without a browser translator and preserve dates and hashtags", () => {
+  const source = "2026 KiiiKiii 로부터 온 편지 💌 #키키";
+  assert.equal(localTitle(source,"en"),"2026 A letter from KiiiKiii 💌 #KiiiKiii");
+  assert.equal(localTitle(source,"ja"),"2026 キキからの手紙 💌 #キキ");
+  assert.equal(localTitle(source,"ko"),source);
+});
