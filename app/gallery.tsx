@@ -1,6 +1,8 @@
 "use client";
 
-import { useText, LanguagePicker } from "./language";
+import { LocalizedTitle, TranslationPack } from "./LocalizedTitle";
+import { localKeyword, localTitle, translatedTags } from "./content-locales.mjs";
+import { useLanguage, useText, LanguagePicker } from "./language";
 
 import type { ChartContext } from "./chart-display";
 
@@ -409,7 +411,7 @@ export function VideoMetaLine({
   const channel = displayChannelName(video);
   const kind = videoCategoryMeta(video, section);
   const dateText = video.date?.trim() ? formatDate(video.date) : "";
-  const memberText = names.join(", ");
+  const memberText = names.map(name => ui(name)).join(", ");
   const leading = [kind.label, names.length > 0 ? memberText : "", channel, dateText].filter(Boolean);
   return (
     <span className={`flex min-w-0 flex-1 items-center gap-x-1.5 truncate ${className}`}>
@@ -525,6 +527,7 @@ export function PlayerDetails({
   forceOpen?: boolean;
   onSeek?: (time: number) => void;
 }) {
+  const language = useLanguage();
   const ui = useText();
   const [open, setOpen] = useState(forceOpen);
   const [overflows, setOverflows] = useState(false);
@@ -537,8 +540,9 @@ export function PlayerDetails({
     setOverflows(node.scrollHeight > node.clientHeight + 1);
   }, [text, hashtags.length, forceOpen]);
 
-  const shownTags = open ? hashtags : hashtags.slice(0, HASHTAG_PREVIEW_LIMIT);
-  const hasMore = overflows || hashtags.length > HASHTAG_PREVIEW_LIMIT;
+  const uniqueTags = translatedTags(hashtags, language).map(tag => tag.source);
+  const shownTags = open ? uniqueTags : uniqueTags.slice(0, HASHTAG_PREVIEW_LIMIT);
+  const hasMore = overflows || uniqueTags.length > HASHTAG_PREVIEW_LIMIT;
   // The chips carry the hashtags, so a hashtag-only description keeps just the
   // handle and says so, while a description with real text stays verbatim.
   const tagOnly = descriptionTagOnly(text, hashtags);
@@ -623,12 +627,14 @@ export function ShortsOriginalLink({
   onOpen?: (videoId: string) => void;
   className?: string;
 }) {
+  const language = useLanguage();
+  const ui = useText();
   return (
     <a
       data-shorts-full-link
       href={`/?v=${encodeURIComponent(original.video_id)}`}
       title={original.title}
-      aria-label={`원본 영상: ${original.title}`}
+      aria-label={`${ui("원본 영상:")} ${localTitle(original.title, language)}`}
       className={`shorts-original-link mt-2 flex w-full min-w-0 items-center gap-1.5 text-xs font-medium text-white/75 transition hover:text-white focus-visible:outline-2 focus-visible:outline-sky-400 ${className ?? ""}`}
       onClick={(event) => {
         event.stopPropagation();
@@ -641,13 +647,14 @@ export function ShortsOriginalLink({
       <svg viewBox="0 0 8 10" aria-hidden="true" className="h-2.5 w-2 shrink-0" fill="currentColor">
         <path d="M0 0l8 5-8 5z" />
       </svg>
-      <span className="min-w-0 flex-1 truncate">{original.title}</span>
+      <span className="min-w-0 flex-1 truncate"><LocalizedTitle source={original.title} /></span>
     </a>
   );
 }
 
 export function PlayerInfoPanel({
   video,
+  section,
   onGroup,
   onMember,
   onChannel,
@@ -682,6 +689,7 @@ export function PlayerInfoPanel({
   onSeek?: (time: number) => void;
   className?: string;
 }) {
+  const language = useLanguage();
   const ui = useText();
   const title = splitTitleHashtags(video.title).title || video.title;
   const description = simplifiedDescription(video.description);
@@ -718,7 +726,7 @@ export function PlayerInfoPanel({
         style={memberAccent ? { ["--tag-accent" as string]: memberAccent } : undefined}
       >
         <span className="player-keyword-tag-dot" aria-hidden="true" />
-        {tag.kind === "member" ? ui(tag.label) : tag.label}
+        {tag.kind === "channel" ? tag.label : localKeyword(tag.label, language)}
       </button>
     );
   });
@@ -729,8 +737,8 @@ export function PlayerInfoPanel({
       type="button"
       data-kind="playlist"
       data-playlist-id={tag.id}
-      title={ui("{n} 재생목록 영상만 보기", tag.title)}
-      aria-label={ui("{n} 재생목록 영상만 보기", tag.title)}
+      title={ui("{n} 재생목록 영상만 보기", localKeyword(tag.title, language))}
+      aria-label={ui("{n} 재생목록 영상만 보기", localKeyword(tag.title, language))}
       onClick={() => onPlaylist?.(tag)}
       className={`player-keyword-tag player-playlist-tag rounded-full font-medium ${
         slim && !wrapTags ? "px-2 py-0.5 text-[11px]" : "px-3 py-1 text-xs"
@@ -742,7 +750,7 @@ export function PlayerInfoPanel({
           <path d="M2 4h12M2 8h12M2 12h8" strokeLinecap="round" />
         </svg>
       </span>
-      {tag.title}
+      {localKeyword(tag.title, language)}
     </button>
   ));
 
@@ -753,7 +761,7 @@ export function PlayerInfoPanel({
         onClick={(event) => event.stopPropagation()}
         onPointerDown={(event) => event.stopPropagation()}
       >
-        <h2 className="text-base font-bold leading-snug text-white md:text-lg">{video.title}</h2>
+        <h2 className="text-base font-bold leading-snug text-white md:text-lg"><LocalizedTitle source={video.title} section={section} /></h2>
         <time className="mt-1 block text-xs font-semibold text-white/70" dateTime={video.date ?? undefined}>
           {formatDate(video.date)}
         </time>
@@ -788,7 +796,7 @@ export function PlayerInfoPanel({
         onClick={(event) => event.stopPropagation()}
         onPointerDown={(event) => event.stopPropagation()}
       >
-        <h2 className="text-base font-bold leading-snug text-white md:text-lg">{title}</h2>
+        <h2 className="text-base font-bold leading-snug text-white md:text-lg"><LocalizedTitle source={title} section={section} /></h2>
         <div className="mt-1 flex items-center gap-2">
           <time className="text-xs font-semibold text-white/70" dateTime={video.date ?? undefined}>
             {formatDate(video.date)}
@@ -820,7 +828,7 @@ export function PlayerInfoPanel({
       }`}
     >
       <div className="flex items-start justify-between gap-3">
-        <h2 className="min-w-0 text-[16px] leading-6 font-semibold tracking-tight text-[var(--text)] md:text-lg">{title}</h2>
+        <h2 className="min-w-0 text-[16px] leading-6 font-semibold tracking-tight text-[var(--text)] md:text-lg"><LocalizedTitle source={title} section={section} /></h2>
         <div className="flex shrink-0 items-center gap-2 pt-0.5">
           <time className="text-[12px] tabular-nums text-[var(--text-muted)]" dateTime={video.date ?? undefined}>
             {formatDate(video.date)}
@@ -1530,6 +1538,7 @@ export function CategoryShelf({
   active: string | null;
   onSelect: (name: string) => void;
 }) {
+  const language = useLanguage();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
 
@@ -1575,7 +1584,7 @@ export function CategoryShelf({
             <span className="series-shelf-spark text-[11px]" data-group={item.group ?? undefined} aria-hidden="true">
               ✦
             </span>
-            <span className={`text-[13px] ${active === item.name ? "font-bold" : "font-medium"}`}>{item.name}</span>
+            <span className={`text-[13px] ${active === item.name ? "font-bold" : "font-medium"}`}>{localKeyword(item.name, language)}</span>
             <span className="series-shelf-count text-[11px] tabular-nums">{item.count}</span>
           </button>
         ))}
@@ -1588,7 +1597,7 @@ export function CategoryShelf({
               open ? "is-active" : ""
             }`}
           >
-            전체 보기 (+{data.overflowCount}) ▾
+            {language === "ja" ? "すべて表示" : language === "en" ? "Show all" : "전체 보기"} (+{data.overflowCount}) ▾
           </button>
         ) : null}
       </div>
@@ -1597,7 +1606,7 @@ export function CategoryShelf({
           <div className="flex flex-col gap-2.5">
             {data.sections.map((section) => (
               <section key={section.title} className="rounded-xl border border-white/10 bg-white/5 p-3">
-                <p className="mb-2 text-[11px] font-semibold tracking-wide text-white/55">{section.title}</p>
+                <p className="mb-2 text-[11px] font-semibold tracking-wide text-white/55">{localKeyword(section.title, language)}</p>
                 <div className="flex flex-wrap gap-1.5">
                   {section.items.map((item) => (
                     <button
@@ -1616,7 +1625,7 @@ export function CategoryShelf({
                       <span className="series-shelf-spark text-[11px]" data-group={item.group ?? undefined} aria-hidden="true">
                         ✦
                       </span>
-                      <span className={`text-[12px] ${active === item.name ? "font-bold" : "font-medium"}`}>{item.name}</span>
+                      <span className={`text-[12px] ${active === item.name ? "font-bold" : "font-medium"}`}>{localKeyword(item.name, language)}</span>
                       <span className="series-shelf-count text-[11px] tabular-nums">{item.count}</span>
                     </button>
                   ))}
@@ -1649,7 +1658,7 @@ function searchExtras(video: Video): string[] {
   const bucket = bucketId ? bucketLabel(bucketId) : "";
   const aliases = bucketId ? (BUCKET_SEARCH_ALIASES[bucketId] ?? []) : [];
   const dotted = video.date ? formatDate(video.date) : "";
-  return [category ?? "", bucket ?? "", ...aliases, dotted].filter(Boolean);
+  return [category ?? "", bucket ?? "", ...aliases, dotted, ...playlistTags(video).map(tag => tag.title)].filter(Boolean);
 }
 
 function matchesQuery(video: Video, query: string): boolean {
@@ -1926,6 +1935,7 @@ export function Gallery({
   today: string;
   lastUpdated: string | null;
 }) {
+  const language = useLanguage();
   const ui = useText();
   const initialContent =
     contents.find((video) => video.video_id === initialVideoId) ?? null;
@@ -3519,7 +3529,7 @@ export function Gallery({
   if ((section === "contents" || section === "shorts") && playlistFilter) {
     activeFilterChips.push({
       id: "playlist",
-      label: `[${eraPlaylistLabel(playlistFilter)}]`,
+      label: `[${localKeyword(eraPlaylistLabel(playlistFilter), language)}]`,
       onClear: () => setPlaylistFilter(null),
     });
   }
@@ -3548,14 +3558,14 @@ export function Gallery({
   if (ytPlaylistFilter) {
     activeFilterChips.push({
       id: "yt-playlist",
-      label: ytPlaylistFilter.title,
+      label: localKeyword(ytPlaylistFilter.title, language),
       onClear: () => setYtPlaylistFilter(null),
     });
   }
   if (section === "contents" && contentCategoryFilter) {
     activeFilterChips.push({
       id: "series",
-      label: contentCategoryFilter,
+      label: localKeyword(contentCategoryFilter, language),
       onClear: () => setContentCategoryFilter(null),
     });
   }
@@ -3640,7 +3650,7 @@ export function Gallery({
     <IkahiveUniversalPlayer
       ref={universalPlayerRef}
       videoId={playing.video_id}
-      title={playing.title}
+      title={localTitle(playing.title, language, section === "berriz" || section === "youtube")}
       group={playing.group}
       shorts={isShortsPlayback(playing)}
       legacyAndroidShortsControls={isAndroidApp}
@@ -4060,7 +4070,7 @@ onAll={selectAllGroups}
                         onClick={() => setPlaylistOpen((open) => !open)}
                         className={`toolbar-text h-9 whitespace-nowrap shrink-0 text-xs sm:text-sm ${playlistFilter ? "is-active" : ""}`}
                       >
-                        {playlistFilter ? `[${eraPlaylistLabel(playlistFilter)}]` : ui("재생목록")} ▾
+                        {playlistFilter ? `[${localKeyword(eraPlaylistLabel(playlistFilter), language)}]` : ui("재생목록")} ▾
                       </button>
                       {playlistOpen ? (
                         <div
@@ -4086,7 +4096,7 @@ onAll={selectAllGroups}
                                 setPlaylistOpen(false);
                               }}
                             >
-                              [{eraPlaylistLabel(item)}]
+                              [{localKeyword(eraPlaylistLabel(item), language)}]
                             </YearOption>
                           ))}
                         </div>
@@ -4210,7 +4220,7 @@ onAll={selectAllGroups}
                 <div className={`shorts-portrait-player group relative mx-auto overflow-hidden rounded-2xl bg-black shadow-[var(--shadow-card)] aspect-[9/16] max-md:shrink md:h-[560px] md:w-[315px] md:max-h-none md:min-h-0 md:shrink-0 ${shortsDetailsOpen ? "max-md:h-[min(340px,calc(min(190px,calc((100vw-3.75rem)*0.535))*340/190))] max-md:w-[min(190px,calc((100vw-3.75rem)*0.535))]" : "max-md:h-[470px] max-md:w-[265px]"}`}>
                   <div
                     ref={playerHostRef}
-                    title={playing.title}
+                    title={localTitle(playing.title, language, section === "berriz" || section === "youtube")}
                     className="relative flex h-full w-full items-center justify-center"
                     onPointerDown={() => {
                       if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
@@ -4329,7 +4339,7 @@ onAll={selectAllGroups}
                   >
                     <div
                       ref={playerHostRef}
-                      title={playing.title}
+                      title={localTitle(playing.title, language, section === "berriz" || section === "youtube")}
                       className="relative flex h-full w-full items-center justify-center"
                       onPointerDown={() => {
                         if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
@@ -4523,6 +4533,7 @@ onAll={selectAllGroups}
 
         {!isHubSection(section) ? (
           <div className="archive-video-panel">
+            <TranslationPack />
             <ArchiveSectionHead
               tone="video"
               title={ui(sectionListTitle(section))}
@@ -4596,7 +4607,7 @@ onAll={selectAllGroups}
                         </div>
                       ) : (
                         <h2 className="mt-3.5 line-clamp-2 min-h-[3rem] text-[16px] leading-6 font-bold tracking-tight text-white sm:text-[17px] sm:leading-[1.55rem]">
-                          {parsed.title || video.title}
+                          <LocalizedTitle source={parsed.title || video.title} section={section} />
                         </h2>
                       )}
                     </button>
@@ -5361,13 +5372,14 @@ function GroupCard({
 }
 
 export function HashTags({ tags, limit }: { tags: string[]; limit?: number }) {
-  const shown = typeof limit === "number" ? tags.slice(0, limit) : tags;
+  const language = useLanguage();
+  const shown = translatedTags(tags, language).slice(0, limit);
   return (
     <div className="flex flex-wrap items-center gap-1.5">
-      {shown.map((tag) => (
-        <span key={tag} className="hash-chip">
+      {shown.map(({source, text}) => (
+        <span key={source} title={source} className="hash-chip">
           <span aria-hidden="true">#</span>
-          {tag.replace(/^#/, "")}
+          <LocalizedTitle source={text.replace(/^#/, "")} hashtag />
         </span>
       ))}
     </div>
