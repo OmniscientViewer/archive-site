@@ -91,6 +91,6 @@ export function LocalizedTitle({ source, section, hashtag = false }: { source: s
     window.addEventListener(modelReady, run);
     return () => { active = false; window.removeEventListener(modelReady, run); };
   }, [label, language]);
-  const text = result?.label === label && result.language === language ? result.text : label;
+  const text = result && result.label === label && result.language === language ? result.text : label;
   return <span title={text === source ? undefined : source}>{hashtag && text !== source ? text.replace(/[\s#]+/g, "") : text}</span>;
 }
