@@ -87,3 +87,54 @@ jobs:
         env:
           IKAHIVE_SHORTS_BROWSER_CHECK: "1"
         run: npm run test:http
+
+  translation-review:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/next/web-language-ko-ja-en'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install -q ctranslate2 sentencepiece
+          for pair in ko_en en_ja; do
+            curl --retry 2 -fsSL "https://argos-net.com/v1/translate-$pair-1_1.argosmodel" -o "$pair.zip"
+            python -m zipfile -e "$pair.zip" "$pair"
+          done
+      - name: Evaluate offline translation of public title phrases
+        run: |
+          node --input-type=module > /tmp/input.json <<'JS'
+          import {localTitle} from './app/content-locales.mjs'
+          import fs from 'node:fs'
+          let input=new Set()
+          function visit(x) {
+            if(!x||typeof x!=='object')return
+            if(typeof x.title==='string'){
+              for(let s of [localTitle(x.title,'en'),...(x.description_hashtags||[])])
+                for(let f of s.match(/[가-힣]+(?: [가-힣]+)*/g)||[])input.add(f)
+            } else Object.values(x).forEach(visit)
+          }
+          visit(JSON.parse(fs.readFileSync('contents.json')))
+          console.log(JSON.stringify([...input]))
+          JS
+          python -u <<'PY'
+          import json, pathlib, ctranslate2, sentencepiece, gzip, base64
+          def batch(pair, texts):
+              path=next(pathlib.Path(pair).rglob('sentencepiece.model'))
+              tok=sentencepiece.SentencePieceProcessor(model_file=str(path))
+              model=ctranslate2.Translator(str(path.parent/'model'),compute_type='int8',intra_threads=3)
+              results=model.translate_batch([tok.encode(t,out_type=str) for t in texts],beam_size=2,max_batch_size=64,max_decoding_length=48)
+              return [tok.decode(r.hypotheses[0]) for r in results]
+          ko=json.load(open('/tmp/input.json'))
+          print('Input',len(ko))
+          en=batch('ko_en',ko)
+          print(list(zip(ko,en))[:15])
+          ja=batch('en_ja',en)
+          raw=json.dumps(list(zip(ko,en,ja)),ensure_ascii=False).encode()
+          data=base64.b64encode(gzip.compress(raw)).decode()
+          for i in range(0,len(data),3000): print('PUBLIC_PHRASES',data[i:i+3000])
+          PY
